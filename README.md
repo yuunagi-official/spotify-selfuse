@@ -1,8 +1,5 @@
 # Spotify 去广告 · Quantumult X 版
 
-把 [your98k/Rule-Hub](https://github.com/your98k/Rule-Hub) 里那份 **Stash** 的 Spotify 去广告覆写（v2.0.0）移植成 **Quantumult X 1.9.0** 可直接使用的重写文件。
-
-原始覆写里的三个开关全部按「开启」处理：
 
 | 开关 | 含义 | QX 实现 |
 | --- | --- | --- |
