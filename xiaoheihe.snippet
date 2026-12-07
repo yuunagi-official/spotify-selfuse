@@ -1,0 +1,5 @@
+hostname = api.xiaoheihe.cn
+
+^https:\/\/api\.xiaoheihe\.cn\/account\/get_ads_info_v2 url reject-dict
+
+^https:\/\/api\.xiaoheihe\.cn\/bbs\/app\/feeds\/news url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/xiaoheihe-feed-ads.js
