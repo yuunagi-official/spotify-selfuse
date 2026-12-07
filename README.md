@@ -5,6 +5,7 @@
 - Spotify 去广告：https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/spotify.snippet
 - 虎扑去广告：https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/hupu.snippet
 - 小黑盒去广告：https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/xiaoheihe.snippet
+- 多邻国会员：https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/duolingo.snippet
 
 ## 脚本 URL
 
@@ -14,6 +15,7 @@
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-proto.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/hupu-ad-mock.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/xiaoheihe-feed-ads.js
+- https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/duolingo-max.js
 
 ## Quantumult X 引用
 
@@ -22,11 +24,17 @@
 https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/spotify.snippet, tag=Spotify 去广告, update-interval=86400, enabled=true
 https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/hupu.snippet, tag=虎扑去广告, update-interval=86400, enabled=true
 https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/xiaoheihe.snippet, tag=小黑盒去广告, update-interval=86400, enabled=true
+https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/duolingo.snippet, tag=多邻国会员, update-interval=86400, enabled=true
 ```
 
-## 虎扑直连
+## 分流规则
 
 ```
 [filter_local]
 host-suffix, goblin.hupu.com, direct
+host-suffix, ads.duolingo.com, reject
+host-suffix, api.duolingo.com, direct
+host-suffix, api.duolingo.cn, direct
+host-suffix, stories.duolingo.com, direct
+host-suffix, stories.duolingo.cn, direct
 ```
