@@ -1,8 +1,3 @@
-// ---------------------------------------------------------------------------
-// Quantumult X 1.9.0 适配层：二进制响应读写
-// QX 从 v1.0.19 / iOS 14 起提供 $response.bodyBytes (ArrayBuffer) 与
-// $done({ bodyBytes }) 写回，protobuf 一类的二进制 body 必须走这条通道。
-// ---------------------------------------------------------------------------
 function qxReadBytes() {
   var bb = typeof $response !== 'undefined' ? $response.bodyBytes : null;
   if (bb) {
@@ -21,14 +16,6 @@ function qxReadBytes() {
 function qxSendBytes(bytes) {
   $done({ bodyBytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
 }
-
-// Removes advertising sections from the Spotify Home feed (casita/v1/home/*).
-// The response is a protobuf: field 1 wraps the list of sections, each section is a
-// field-1 message whose first field is a header ("spotify:section:<id>|<name>") followed
-// by one content field whose number identifies the section type. Ad sections are
-// identified by name (e.g. "brand-ad", the video HPTO shown under the shortcuts) or by
-// their content field (20: brand ad, 21: legacy home ad). The whole section is dropped
-// and the wrapper is re-encoded; anything unexpected passes through unchanged.
 
 const AD_NAME = /\|(?:brand-ad|hpto|[a-z0-9-]*-ad)$/;
 const AD_FIELDS = new Set([20, 21]);
@@ -55,10 +42,9 @@ function writeVarint(value) {
   return out;
 }
 
-// Reads the header name and the content field number of a section message.
 function describeSection(section) {
   let r = readVarint(section, 0);
-  if (r.value !== 0x0a) return null; // header must be field 1, length-delimited
+  if (r.value !== 0x0a) return null;
   r = readVarint(section, r.pos);
   const headerEnd = r.pos + r.value;
   const header = section.subarray(r.pos, headerEnd);
@@ -77,7 +63,6 @@ function isAd(info) {
 }
 
 function stripAds(body) {
-  // Top level: field 1 (key 0x0a) wrapping the section list.
   let r = readVarint(body, 0);
   if (r.value !== 0x0a) return null;
   r = readVarint(body, r.pos);

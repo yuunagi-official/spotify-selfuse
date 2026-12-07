@@ -1,8 +1,3 @@
-// ---------------------------------------------------------------------------
-// Quantumult X 1.9.0 适配层：二进制响应读写
-// QX 从 v1.0.19 / iOS 14 起提供 $response.bodyBytes (ArrayBuffer) 与
-// $done({ bodyBytes }) 写回，protobuf 一类的二进制 body 必须走这条通道。
-// ---------------------------------------------------------------------------
 function qxReadBytes() {
   var bb = typeof $response !== 'undefined' ? $response.bodyBytes : null;
   if (bb) {
@@ -21,14 +16,6 @@ function qxReadBytes() {
 function qxSendBytes(bytes) {
   $done({ bodyBytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
 }
-
-// Removes the sponsored block from the Spotify search/browse page (browsita/v*/browse).
-// The response is a protobuf whose field 6, when larger than MIN_AD_SIZE bytes, carries
-// the sponsored block (smaller field-6 messages are regular content). The field is not
-// deleted but renumbered to an unknown field (1000), so the client skips it and the rest
-// of the message is kept intact. The message is parsed properly (top level and nested
-// messages up to depth 3), the first matching field is renamed and every enclosing
-// length is recomputed. Anything unexpected passes through unchanged.
 
 const AD_FIELD = 6;
 const MIN_AD_SIZE = 12000;
@@ -68,7 +55,6 @@ function concat(parts) {
   return out;
 }
 
-// Parses one protobuf message into its fields (raw bytes of each field are kept).
 function parseFields(buf) {
   const fields = [];
   let pos = 0;
@@ -99,7 +85,6 @@ function wrap(no, payload) {
   return concat([Uint8Array.from(writeVarint(no * 8 + 2)), Uint8Array.from(writeVarint(payload.length)), payload]);
 }
 
-// Returns the rebuilt message with the first matching field renamed, or null if absent.
 function renameField(buf, depth, matches) {
   const fields = parseFields(buf);
   for (let i = 0; i < fields.length; i++) {
@@ -113,7 +98,7 @@ function renameField(buf, depth, matches) {
       try {
         inner = renameField(payload, depth + 1, matches);
       } catch (e) {
-        inner = null; // the payload is not a message (string or bytes)
+        inner = null;
       }
       if (inner) replacement = wrap(f.no, inner);
     }
