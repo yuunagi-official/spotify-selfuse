@@ -1,0 +1,11 @@
+hostname = weatherkit.apple.com
+
+^https?://weatherkit\.apple\.com/api/v1/availability/ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/iringo-weatherkit-response.js
+
+^https?://weatherkit\.apple\.com/api/v1/airQualityScale/ url script-request-header https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/iringo-weatherkit-request.js
+
+^https?://weatherkit\.apple\.com/api/v1/weatherAlerts\?[^#]*&ids=[^&#]*-[0-9]{9}(?:&|$) url script-request-header https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/iringo-weatherkit-request.js
+
+^https?://weatherkit\.apple\.com/api/v1/weatherAlerts\?[^#]*&ids=-?[0-9]+(?:\.[0-9]+)?,-?[0-9]+(?:\.[0-9]+)?(?:&|$) url script-request-header https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/iringo-weatherkit-request.js
+
+^https?://weatherkit\.apple\.com/api/v2/weather/ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/iringo-weatherkit-response.js
