@@ -3,6 +3,7 @@
 ## 资源 URL
 
 - Spotify 去广告：https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/spotify.snippet
+- Spotify 歌词双语翻译：https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/spotify-lyrics.snippet
 - 虎扑去广告：https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/hupu.snippet
 - 小黑盒去广告：https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/xiaoheihe.snippet
 - 多邻国会员：https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/duolingo.snippet
@@ -14,6 +15,7 @@
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-search-ad.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-scroll-ad.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-proto.js
+- https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-lyrics-zh.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/hupu-ad-mock.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/xiaoheihe-feed-ads.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/duolingo-max.js
@@ -25,6 +27,7 @@
 ```
 [rewrite_remote]
 https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/spotify.snippet, tag=Spotify 去广告, update-interval=86400, enabled=true
+https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/spotify-lyrics.snippet, tag=Spotify 歌词双语翻译, update-interval=86400, enabled=true
 https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/hupu.snippet, tag=虎扑去广告, update-interval=86400, enabled=true
 https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/xiaoheihe.snippet, tag=小黑盒去广告, update-interval=86400, enabled=true
 https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/duolingo.snippet, tag=多邻国会员, update-interval=86400, enabled=true

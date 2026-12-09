@@ -1,0 +1,5 @@
+hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com
+
+^https:\/\/(?:spclient\.wg|spclient|[\w-]+-spclient)\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/ url request-header (\r\n)[Ii]f-[Nn]one-[Mm]atch:[^\r\n]*(\r\n) request-header $1
+
+^https:\/\/(?:spclient\.wg|spclient|[\w-]+-spclient)\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-lyrics-zh.js
