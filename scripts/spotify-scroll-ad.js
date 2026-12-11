@@ -14,7 +14,16 @@ function qxReadBytes() {
   return new Uint8Array(0);
 }
 function qxSendBytes(bytes) {
-  $done({ bodyBytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });
+  if (bytes.length > 1000 * 1024) { console.log('Spotify: body over QX limit, pass-through'); $done({}); return; }
+  var src = (typeof $response !== 'undefined' && $response.headers) || {};
+  var out = {};
+  for (var k in src) {
+    if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+    var lk = String(k).toLowerCase();
+    if (lk === 'content-encoding' || lk === 'content-length' || lk === 'transfer-encoding' || lk === 'etag' || lk === 'digest') continue;
+    out[k] = src[k];
+  }
+  $done({ bodyBytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), headers: out });
 }
 
 const AD_FIELD = 30;
