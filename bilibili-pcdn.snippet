@@ -1,0 +1,5 @@
+hostname = app.bilibili.com, api.bilibili.com, api.live.bilibili.com
+
+^https?:\/\/(?:app|api)\.bilibili\.com(?::443)?\/(?:x\/(?:(?:v\d+\/)?playurl|player\/(?:wbi\/)?playurl)|(?:pgc|pugv)\/player\/(?:api|web(?:\/v2)?)\/playurl)(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/bilibili-pcdn.js
+
+^https?:\/\/api\.live\.bilibili\.com(?::443)?\/(?:xlive\/(?:app|web)-room\/v2\/index\/getRoomPlayInfo|room\/v1\/Room\/playUrl)(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/bilibili-pcdn.js
