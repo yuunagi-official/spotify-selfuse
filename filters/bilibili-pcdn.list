@@ -1,0 +1,6 @@
+host-suffix, mcdn.bilivideo.cn, reject
+host-suffix, mcdn.bilivideo.com, reject
+host-suffix, mcdn.bilivideo.net, reject
+host-suffix, szbdyd.com, reject
+host-suffix, edge.mountaintoys.cn, reject
+host-wildcard, *pcdn*.biliapi.net, reject

@@ -1,0 +1,5 @@
+host-suffix, ads.duolingo.com, reject
+host-suffix, api.duolingo.com, direct
+host-suffix, api.duolingo.cn, direct
+host-suffix, stories.duolingo.com, direct
+host-suffix, stories.duolingo.cn, direct
