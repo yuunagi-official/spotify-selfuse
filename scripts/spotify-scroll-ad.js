@@ -36,6 +36,7 @@ function readVarint(buf, pos) {
   for (;;) {
     if (pos >= buf.length) throw new Error("truncated varint");
     const byte = buf[pos++];
+    if (shift === 63 && byte > 1) throw new Error("invalid varint");
     value += (byte & 0x7f) * Math.pow(2, shift);
     if ((byte & 0x80) === 0) return { value, pos };
     shift += 7;

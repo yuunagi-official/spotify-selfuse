@@ -35,6 +35,7 @@ function readVarint(buf, pos) {
   for (;;) {
     if (pos >= buf.length) throw new Error("truncated varint");
     const byte = buf[pos++];
+    if (shift === 63 && byte > 1) throw new Error("invalid varint");
     value += (byte & 0x7f) * Math.pow(2, shift);
     if ((byte & 0x80) === 0) return { value, pos };
     shift += 7;
@@ -56,6 +57,7 @@ function describeSection(section) {
   if (r.value !== 0x0a) return null;
   r = readVarint(section, r.pos);
   const headerEnd = r.pos + r.value;
+  if (headerEnd > section.length) throw new Error("truncated section");
   const header = section.subarray(r.pos, headerEnd);
   let name = "";
   for (let i = 0; i < header.length; i++) name += String.fromCharCode(header[i]);
