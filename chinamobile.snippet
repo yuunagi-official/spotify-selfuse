@@ -8,25 +8,25 @@ hostname = client.app.coc.10086.cn, apm.app.coc.10086.cn, ad.mcloud.139.com, fin
 # 墨鱼 · 含开屏与底部导航净化
 ^https:\/\/ddgksf2013\.top\/__qx_chinamobile_blank__\/(aigou|entertainment)(\?|$) url script-echo-response https://ddgksf2013.top/scripts/chinamobile.ads.js
 ^https:\/\/dev\.coc\.10086\.cn\/coc3\/canvas\/rightsmarket-h5-canvas\/online\/home\?([^#]*&)?channelCode=P00000008211(&|$) url script-echo-response https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/init\/startInit url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/bottomNavigationService\/getNavigationInfo url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/init\/getNavigation url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/homePage\/getTopAreaList url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/myPageNew\/getMyPageNew url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/mypage\/getMyPageWaterFall url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/multipleInterfaces\/aggregationData url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/homepagePopup\/getSortInfo url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/dropsAdverService\/getDropsAdverNew url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/apm\.app\.coc\.10086\.cn\/biz-orange\/DN\/titleBar\/getMetaverse url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/explorePage\/getAdverListNew url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
-^https:\/\/ad\.mcloud\.139\.com\/advertapi\/adv-filter\/adv-filter\/AdInfoFilter\/getAdInfos url jsonjq-response-body 'if (.body? | type) == "array" then .body |= map(select(.adPosId != 66283)) else . end'
-^https:\/\/fintech\.12580life\.com\/fintech\/wallet\/v1\/floor\/banner url jsonjq-response-body 'if (.list? | type) == "array" then .list = [] else . end'
-^https:\/\/fintech\.12580life\.com\/fintech\/wallet\/v1\/cornerContentQuery url jsonjq-response-body 'if (.list? | type) == "array" then .list |= map(select(((.angularContent? | type) == "string" and .angularContent != "") | not)) else . end'
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/init\/startInit(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/bottomNavigationService\/getNavigationInfo(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/init\/getNavigation(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/homePage\/getTopAreaList(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/myPageNew\/getMyPageNew(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/mypage\/getMyPageWaterFall(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/multipleInterfaces\/aggregationData(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/homepagePopup\/getSortInfo(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/dropsAdverService\/getDropsAdverNew(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/apm\.app\.coc\.10086\.cn\/biz-orange\/DN\/titleBar\/getMetaverse(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/explorePage\/getAdverListNew(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+^https:\/\/ad\.mcloud\.139\.com\/advertapi\/adv-filter\/adv-filter\/AdInfoFilter\/getAdInfos(?=[/?#]|$) url jsonjq-response-body 'if (.body? | type) == "array" then .body |= map(select((.adPosId? // "" | tostring) != "66283")) else . end'
+^https:\/\/fintech\.12580life\.com\/fintech\/wallet\/v1\/floor\/banner(?=[/?#]|$) url jsonjq-response-body 'if (.list? | type) == "array" then .list = [] else . end'
+^https:\/\/fintech\.12580life\.com\/fintech\/wallet\/v1\/cornerContentQuery(?=[/?#]|$) url jsonjq-response-body 'if (.list? | type) == "array" then .list |= map(select((((.angularContent? // null) | type) == "string" and .angularContent != "") | not)) else . end'
 
 # Yuheng · 下拉、悬浮、首页顶部、弹窗、办理横幅、我的弹窗
-^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/newTopPullSecond\/getNewTopPullList url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
-^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/emotionMarket\/getEmotionMarketNew url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
-^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/homeArea\/getTopAreaList url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
-^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/popupWindow\/getDetail url reject-200
-^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/navigation\/getNavigationNewInfo url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
-^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/friendShake\/getShakeList url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/newTopPullSecond\/getNewTopPullList(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/emotionMarket\/getEmotionMarketNew(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/homeArea\/getTopAreaList(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/popupWindow\/getDetail(?=[/?#]|$) url reject-200
+^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/navigation\/getNavigationNewInfo(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/friendShake\/getShakeList(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js

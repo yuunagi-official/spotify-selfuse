@@ -50,10 +50,23 @@
     }
   }
 
+  // Bound the cumulative cost of sequential lookups, not just each request.
+  var deadline = Date.now() + 9000;
   var finished = false;
   function finish(payload) {
     if (finished) return;
     finished = true;
+    if (payload && (payload.bodyBytes || payload.body)) {
+      var size = payload.bodyBytes ? payload.bodyBytes.byteLength :
+        (typeof payload.body === "string" ? utf8Encode(payload.body).length : payload.body.byteLength);
+      if (size > 1024000) return $done({});
+      var headers = {};
+      var src = $response.headers || {};
+      Object.keys(src).forEach(function(k) {
+        if (!/^(?:content-length|content-encoding|transfer-encoding|etag|digest|content-md5)$/i.test(k)) headers[k] = src[k];
+      });
+      payload.headers = headers;
+    }
     $done(payload || {});
   }
 
@@ -217,6 +230,7 @@
     for (var n = 0; n < 10; n++) {
       if (pos >= buf.length) throw new Error("truncated varint");
       var b = buf[pos++];
+      if (n === 9 && b > 1) throw new Error("invalid varint");
       if (shift < 53) val += (b & 0x7f) * Math.pow(2, shift);
       if ((b & 0x80) === 0) return { value: val, pos: pos };
       shift += 7;
@@ -476,7 +490,8 @@
 
   function httpRequest(opts) {
     var method = (opts.method || "GET").toUpperCase();
-    var timeoutMs = opts.timeoutMs || 3500;
+    var timeoutMs = Math.min(opts.timeoutMs || 3500, deadline - Date.now());
+    if (finished || timeoutMs < 100) return Promise.reject(new Error("lookup budget exhausted"));
     return new Promise(function (resolve, reject) {
       var settled = false;
       var timer = setTimeout(function () {
@@ -501,6 +516,7 @@
 
       if (typeof $task !== "undefined" && typeof $task.fetch === "function") {
         var qxReq = { url: opts.url, method: method, headers: opts.headers || {} };
+        if (getHeader(qxReq.headers, "authorization")) qxReq.opts = {redirection: false};
         if (opts.body !== undefined && method !== "GET" && method !== "HEAD") qxReq.body = opts.body;
         $task.fetch(qxReq).then(function (resp) {
           ok({
@@ -1123,7 +1139,7 @@
     if (!CONFIG.preferHuman || !trackId) return Promise.resolve(null);
     return getTrackMeta(trackId).then(function (meta) {
       if (!meta || !meta.name) {
-        log("no track metadata for " + trackId);
+        log("no track metadata");
         return null;
       }
       log("track meta: " + meta.name + " - " + (meta.artists || []).join("/") + " (" + meta.durationMs + "ms)");
@@ -1264,10 +1280,10 @@
     for (var i = 0; i < spotLines.length; i++) wordsList.push(spotLines[i].words || "");
 
     var sig = computeLinesSig(wordsList);
-    var cacheId = trackId ? (trackId + ":" + sig) : "";
+    var cacheId = trackId ? ([trackId, CONFIG.mode, CONFIG.preferHuman, CONFIG.altLangCode, sig].join(":")) : "";
     var cached = readCache(cacheId);
     if (cached && cached.length === spotLines.length) {
-      log("cache hit " + cacheId);
+      log("cache hit");
       return Promise.resolve(cached);
     }
 

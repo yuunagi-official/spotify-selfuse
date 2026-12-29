@@ -138,6 +138,7 @@ function stripAds(buf) {
     (f) => f.no !== 1 || f.wire !== 2 || !isAd(payload(list, f)),
   );
   if (kept.length === fields.length) return null;
+  removed = fields.length - kept.length;
   const replacement = wrap(1, concat(kept.map((f) => f.raw)));
   return concat(top.map((f) => (f === lists[0] ? replacement : f.raw)));
 }
@@ -161,14 +162,38 @@ function isAd(section) {
   });
 }
 
+let removed = 0;
+const started = Date.now();
+const label = "Spotify home: ";
 try {
-  const status = Number($response.status || $response.statusCode || 200);
+  const status = Number($response.statusCode || $response.status || 200);
   const bytes = status === 200 ? qxReadBytes() : null;
-  const out =
-    bytes && bytes.length && bytes.length <= 1024000 && stripAds(bytes);
-  if (out) qxSendBytes(out);
-  else $done({});
+  if (!bytes || !bytes.length || bytes.length > 1024000) {
+    console.log(
+      label + "skip status=" + status + " bytes=" + (bytes ? bytes.length : 0),
+    );
+    $done({});
+  } else {
+    const out = stripAds(bytes);
+    if (out && out.length <= 1024000) {
+      console.log(
+        label +
+          "changed=" +
+          removed +
+          " bytes=" +
+          bytes.length +
+          "->" +
+          out.length +
+          " ms=" +
+          (Date.now() - started),
+      );
+      qxSendBytes(out);
+    } else {
+      if (out) console.log(label + "oversized output, pass-through");
+      $done({});
+    }
+  }
 } catch (e) {
-  console.log("Spotify: invalid response, pass-through");
+  console.log(label + "invalid response, pass-through");
   $done({});
 }

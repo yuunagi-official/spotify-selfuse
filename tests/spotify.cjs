@@ -37,6 +37,14 @@ assert.deepEqual(matches("nebula/v1/configuration/attributes/?a"), [
   "request-header",
   "script-response-body",
 ]);
+for (const path of [
+  "ads/v2/config",
+  "ads/v12/config/?x=1",
+  "ad-logic/state/config?x=1",
+]) {
+  assert.deepEqual(matches(path), ["reject-dict"]);
+}
+assert.deepEqual(matches("ads/v2/configuration"), ["reject"]);
 const v = (n) => (n < 128 ? [n] : [(n % 128) | 128, ...v(n >> 7)]),
   cat = (...parts) => Buffer.concat(parts.map((x) => Buffer.from(x))),
   f = (n, b) => cat(v(n * 8 + 2), v(b.length), b);
@@ -118,13 +126,22 @@ for (const key of ["home-ad", "scroll-ad", "search-ad"]) {
     assert.equal(run(key, b).data, null);
   assert.equal(run(key, s, "", "GET", 404).data, null);
 }
+for (const [name, input] of [
+  ["home-ad", list(card("brand-ad", 20), regular, card("hpto", 21))],
+  ["scroll-ad", list(ad, lyrics, ad)],
+  ["search-ad", cat(s, f(2, s))],
+])
+  assert.match(
+    run(name, input).logs.join(""),
+    /changed=2 bytes=\d+->\d+ ms=\d+/,
+  );
 const flag = (scope, name) =>
   cat(f(1, cat(f(1, scope), f(2, name))), f(3, [8, 1]), f(17, "opaque"));
 const live = flag("new-feature", "new_toggle"),
   queue = flag("new-feature", "enable_mft_plus_queue");
 const config = cat(f(3, live), f(3, queue), f(8, "extension"));
 const resolver = "remote-config-resolver/v3/configuration";
-for (const version of ["9.1.75", "9.1.76", "9.2.0"]) {
+for (const version of ["9.1.75", "9.1.76", "9.2.0", "9.2.10"]) {
   for (const [path, body] of [
     [resolver, config],
     [resolver, f(1, config)],
@@ -134,6 +151,7 @@ for (const version of ["9.1.75", "9.1.76", "9.2.0"]) {
     const { data, logs } = run("proto", body, path, "POST", 200, version);
     assert(data, logs.join(" "));
     assert(data.includes(live));
+    assert(!logs.join("").includes("type=undefined"));
     assert(!data.includes(Buffer.from("enable_mft_plus_queue")));
     assert(data.includes(f(8, "extension")));
     assert(

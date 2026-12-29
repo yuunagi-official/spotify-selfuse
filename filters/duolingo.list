@@ -1,3 +1,4 @@
+# 仅匹配现有 API、故事和广告域名，保留其余流量的原策略。
 host-suffix, ads.duolingo.com, reject
 host-suffix, api.duolingo.com, direct
 host-suffix, api.duolingo.cn, direct

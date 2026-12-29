@@ -133,6 +133,7 @@ function stripAds(buf, depth = 0) {
     const data = buf.subarray(f.payloadStart, f.payloadEnd);
     if (f.no === 6 && data.length > 12000) {
       changed = true;
+      removed++;
       return wrap(1000, data);
     }
     if (depth < 3 && data.length > 12000) {
@@ -151,14 +152,38 @@ function stripAds(buf, depth = 0) {
   return changed ? concat(parts) : null;
 }
 
+let removed = 0;
+const started = Date.now();
+const label = "Spotify search: ";
 try {
-  const status = Number($response.status || $response.statusCode || 200);
+  const status = Number($response.statusCode || $response.status || 200);
   const bytes = status === 200 ? qxReadBytes() : null;
-  const out =
-    bytes && bytes.length && bytes.length <= 1024000 && stripAds(bytes);
-  if (out) qxSendBytes(out);
-  else $done({});
+  if (!bytes || !bytes.length || bytes.length > 1024000) {
+    console.log(
+      label + "skip status=" + status + " bytes=" + (bytes ? bytes.length : 0),
+    );
+    $done({});
+  } else {
+    const out = stripAds(bytes);
+    if (out && out.length <= 1024000) {
+      console.log(
+        label +
+          "changed=" +
+          removed +
+          " bytes=" +
+          bytes.length +
+          "->" +
+          out.length +
+          " ms=" +
+          (Date.now() - started),
+      );
+      qxSendBytes(out);
+    } else {
+      if (out) console.log(label + "oversized output, pass-through");
+      $done({});
+    }
+  }
 } catch (e) {
-  console.log("Spotify: invalid response, pass-through");
+  console.log(label + "invalid response, pass-through");
   $done({});
 }

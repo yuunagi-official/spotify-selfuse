@@ -19,7 +19,7 @@
 | 哔哩哔哩去 PCDN | [一起装](https://quantumult.app/x/open-app/add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fbilibili-pcdn.snippet%2C%20tag%3D%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9%E5%8E%BB%20PCDN%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%5D%2C%22filter_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Ffilters%2Fbilibili-pcdn.list%2C%20tag%3D%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9%E5%88%86%E6%B5%81%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%5D%7D) | [重写](https://quantumult.app/x/open-app/add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fbilibili-pcdn.snippet%2C%20tag%3D%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9%E5%8E%BB%20PCDN%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%5D%7D) | [分流](https://quantumult.app/x/open-app/add-resource?remote-resource=%7B%22filter_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Ffilters%2Fbilibili-pcdn.list%2C%20tag%3D%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9%E5%88%86%E6%B5%81%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%5D%7D) |
 | 中国移动去广告 | — | [重写](https://quantumult.app/x/open-app/add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fchinamobile.snippet%2C%20tag%3D%E4%B8%AD%E5%9B%BD%E7%A7%BB%E5%8A%A8%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D) | — |
 
-Spotify、小黑盒和中国移动没有配套分流。虎扑的指定广告接口走直连，多邻国拦截广告并直连部分接口，天气和哔哩哔哩分别拦截指定域名和 PCDN 节点。若已手动添加相同规则，请避免重复配置。
+Spotify、小黑盒和中国移动没有配套分流。虎扑的 goblin 主机走直连，多邻国拦截广告并直连部分接口，天气和哔哩哔哩分别拦截指定域名和 PCDN 节点。若已手动添加相同规则，请避免重复配置。
 
 ### 使用提示
 
@@ -27,6 +27,14 @@ Spotify、小黑盒和中国移动没有配套分流。虎扑的指定广告接�
 - HTTPS 重写需要启用重写和 MitM，并在 iOS 安装、信任自己生成的证书。只启用你信任的脚本。
 - 中国移动整合墨鱼与 Yuheng 的规则，直接引用上游脚本。Yuheng 脚本经过混淆。请停用两个原版，爱购和娱乐可能显示空白，部分活动提醒会被隐藏。
 - Spotify 去广告和多邻国脚本会改写本地会员字段，不会改变服务端订阅状态。双语歌词可能向网易云、QQ 音乐查询歌曲，并向 Google 发送歌词翻译。
+
+### 更新和排查
+
+- 已订阅的资源沿用原地址，刷新对应的远程资源即可。Spotify 去广告与歌词可独立启停。
+- Spotify 的广告配置请求返回空 JSON，广告下发接口返回空 pod。脚本日志里的 changed 表示改动的区块或字段数量。没有改动时不打印成功日志。命中规则不代表已移除广告。
+- B 站先使用可用的备用地址。若只有 PCDN 源且播放失败，可单独暂停配套分流排查。天气脚本沿用 iRingo 3.3.2，天气查询可能向第三方天气服务发送位置。
+- 中国移动使用两个外部脚本，内容会随上游更新。墨鱼脚本的浏览器预览可能返回网页，请用 QX 检查缓存。若不接受这些依赖，请按应用单独导入其他项目。
+- 本地验证需要 Node.js 18 或更新版本。在仓库根目录运行 `node tests/check.cjs`，检查导入链接、分流、脚本及模拟响应。测试不访问真实账户。
 
 <details>
 <summary>原链接与手动配置</summary>
@@ -42,6 +50,7 @@ Spotify、小黑盒和中国移动没有配套分流。虎扑的指定广告接�
 
 ## 脚本 URL
 
+- https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-empty-pod.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-home-ad.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-search-ad.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-scroll-ad.js
@@ -84,7 +93,7 @@ https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/filters/
 
 ```
 [filter_local]
-host-suffix, goblin.hupu.com, direct
+host, goblin.hupu.com, direct
 host-suffix, ads.duolingo.com, reject
 host-suffix, api.duolingo.com, direct
 host-suffix, api.duolingo.cn, direct

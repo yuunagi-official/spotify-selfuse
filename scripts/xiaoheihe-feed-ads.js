@@ -1,17 +1,27 @@
-const AD_PATHS = 'title ad_pm img_gif idea_id ad_report label source intranet_only ad_cm content_type PROTOCOL img ad_ratio'.split(' ');
-try {
-  const obj = JSON.parse($response.body);
-  const links = obj && obj.result && obj.result.links;
-  let changed = false;
-  if (Array.isArray(links)) {
-    for (const link of links) {
-      if (link && link.content_type === 27) {
-        for (const k of AD_PATHS) delete link[k];
-        changed = true;
-      }
+(function () {
+  try {
+    if (Number($response.statusCode || $response.status || 200) !== 200)
+      return $done({});
+    const data = JSON.parse($response.body);
+    const links = data && data.result && data.result.links;
+    if (!Array.isArray(links)) return $done({});
+    const kept = links.filter(
+      (item) =>
+        !item || (item.content_type !== 27 && item.content_type !== "27"),
+    );
+    if (kept.length === links.length) return $done({});
+    data.result.links = kept;
+    const headers = {};
+    for (const [key, value] of Object.entries($response.headers || {})) {
+      if (
+        !/^(content-length|content-encoding|transfer-encoding|etag|digest|content-md5)$/i.test(
+          key,
+        )
+      )
+        headers[key] = value;
     }
+    $done({ body: JSON.stringify(data), headers });
+  } catch (_) {
+    $done({});
   }
-  $done(changed ? { body: JSON.stringify(obj) } : {});
-} catch (e) {
-  $done({});
-}
+})();

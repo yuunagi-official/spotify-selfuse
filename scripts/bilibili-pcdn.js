@@ -8,14 +8,24 @@
     'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1
   };
 
+  function absolute(str) {
+    if (typeof str !== 'string') return '';
+    return /^https?:\/\//i.test(str) ? str : 'https://' + str.replace(/^\/\//, '');
+  }
+
+  function usable(str) {
+    return typeof str === 'string' && /^(?:https?:)?\/\/[a-z0-9.-]+(?::\d+)?(?:[/?#]|$)/i.test(str) && !isPcdnUrl(str);
+  }
+
   function isPcdnUrl(str) {
     if (typeof str !== 'string' || !str) return false;
-    var normalized = /^https?:\/\//i.test(str) ? str : ('https://' + str);
-    return PCDN_URL_RE.test(normalized);
+    return PCDN_URL_RE.test(absolute(str));
   }
 
   function replacePcdnHost(str, cdnDomain) {
     if (typeof str !== 'string' || !str) return str;
+    if (!isPcdnUrl(str)) return str;
+    str = absolute(str);
     if (REPLACEABLE_PCDN_RE.test(str)) {
       return str.replace(/^https?:\/\/[^/?#]+/i, 'https://' + cdnDomain);
     }
@@ -24,7 +34,7 @@
       if (m && m[1]) {
         try {
           var target = decodeURIComponent(m[1]).replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
-          if (target && !isPcdnUrl(target)) {
+          if (/^(?:[a-z0-9-]+\.)+bilivideo\.(?:cn|com|net)$/i.test(target) && !isPcdnUrl(target)) {
             return str.replace(/^https?:\/\/[^/?#]+/i, 'https://' + target);
           }
         } catch (e) {}
@@ -46,7 +56,7 @@
     if (Array.isArray(item.backup_url)) backupKeys.push('backup_url');
 
     var allUrls = [];
-    var seenUrl = {};
+    var seenUrl = Object.create(null);
     function addUrl(u) {
       if (typeof u === 'string' && u && !seenUrl[u]) {
         seenUrl[u] = 1;
@@ -67,7 +77,7 @@
 
     var cleanUrls = [];
     for (var c = 0; c < allUrls.length; c++) {
-      if (!isPcdnUrl(allUrls[c])) cleanUrls.push(allUrls[c]);
+      if (usable(allUrls[c])) cleanUrls.push(allUrls[c]);
     }
 
     var changed = false;
@@ -81,7 +91,7 @@
           changed = true;
         }
       }
-      var backups = cleanUrls.length > 1 ? cleanUrls.slice(1) : [primary];
+      var backups = cleanUrls.length > 1 ? cleanUrls.slice(1) : [];
       for (var bi = 0; bi < backupKeys.length; bi++) {
         var bk = backupKeys[bi];
         var origArr = item[bk];
@@ -89,7 +99,7 @@
         for (var oi = 0; oi < origArr.length; oi++) {
           if (isPcdnUrl(origArr[oi])) { hasDirtyBackup = true; break; }
         }
-        if (hasDirtyBackup || (changed && cleanUrls.length > 1)) {
+        if (hasDirtyBackup || changed) {
           item[bk] = backups.slice();
           changed = true;
         }
@@ -174,7 +184,7 @@
               var kept = [];
               for (var ui = 0; ui < codec.url_info.length; ui++) {
                 var info = codec.url_info[ui];
-                if (info && !isPcdnUrl(info.host)) kept.push(info);
+                if (info && info.host && usable(absolute(info.host))) kept.push(info);
               }
               if (kept.length > 0 && kept.length !== codec.url_info.length) {
                 codec.url_info = kept;
@@ -197,7 +207,7 @@
           d.p2p_type = 0;
           changed = true;
         }
-        if (!isPcdnUrl(d.url)) cleanDurl.push(d);
+        if (usable(d.url)) cleanDurl.push(d);
       }
       if (cleanDurl.length > 0 && cleanDurl.length !== durl.length) {
         obj.data.durl = cleanDurl;
@@ -221,7 +231,7 @@
   }
 
   var body = (typeof $response !== 'undefined' && typeof $response.body === 'string') ? $response.body : '';
-  if (!body) { $done({}); return; }
+  if (!body || Number($response.statusCode || $response.status || 200) !== 200) { $done({}); return; }
 
   var url = (typeof $request !== 'undefined' && typeof $request.url === 'string') ? $request.url : '';
   var obj;
@@ -231,7 +241,7 @@
     $done({});
     return;
   }
-  if (!obj || typeof obj !== 'object') { $done({}); return; }
+  if (!obj || (obj.code != null && Number(obj.code) !== 0) || typeof obj !== 'object') { $done({}); return; }
 
   var modified = false;
   try {
@@ -253,6 +263,6 @@
   if (!modified) { $done({}); return; }
 
   var out = JSON.stringify(obj);
-  if (out === body) { $done({}); return; }
+  if (out === body || out.length > 1024000) { $done({}); return; }
   $done({ body: out, headers: cleanHeaders($response.headers) });
 })();

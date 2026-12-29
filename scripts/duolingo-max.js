@@ -11,11 +11,8 @@
     }
   } catch (e) {  }
 
-  var DBG = false;
-  try {
-    var rawD = (typeof $argument === 'undefined' || $argument === null) ? '' : String($argument);
-    if (rawD) { var ad = JSON.parse(rawD) || {}; DBG = (ad.debug === true || ad.debug === 'true' || ad.debug === 1); }
-  } catch (e) {}
+  var DBG = !!(a && (a.debug === true || a.debug === 'true' || a.debug === 1));
+  if (Number($response.statusCode || $response.status || 200) !== 200) return $done({});
   function log(m) { try { if (DBG) console.log('[duolingo] ' + m); } catch (e) {} }
 
   var body = ($response && typeof $response.body === 'string') ? $response.body : '';
@@ -91,48 +88,34 @@
 
   function applyAll(u) { applyGold(u); applyXp(u); applyUnlock(u); }
 
+
+  function isProfile(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value) || value.error) return false;
+    if (value.shopItems != null && !Array.isArray(value.shopItems)) return false;
+    return Array.isArray(value.shopItems) || typeof value.subscriberLevel === 'string' ||
+      !!(value.currentCourse && typeof value.currentCourse === 'object') ||
+      !!(value.id && value.trackingProperties && typeof value.trackingProperties === 'object');
+  }
   var changed = false;
-
-  if (Object.prototype.toString.call(root.responses) === '[object Array]' && root.responses.length >= 2) {
-    var r0 = root.responses[0];
-    if (!r0 || typeof r0 !== 'object' || typeof r0.body !== 'string' || !r0.body) {
-      $done({});
-      return;
+  if (Array.isArray(root.responses)) {
+    for (var entry of root.responses) {
+      if (!entry || Number(entry.statusCode || entry.status || 200) !== 200) continue;
+      var encoded = typeof entry.body === 'string';
+      var profile;
+      try { profile = encoded ? JSON.parse(entry.body) : entry.body; } catch (_) { continue; }
+      if (!isProfile(profile)) continue;
+      applyAll(profile);
+      entry.body = encoded ? JSON.stringify(profile) : profile;
+      changed = true;
     }
-    var u0;
-    try { u0 = JSON.parse(r0.body); } catch (e) { $done({}); return; }
-    if (!u0 || typeof u0 !== 'object') { $done({}); return; }
-    applyAll(u0);
-    r0.body = JSON.stringify(u0);
-    changed = true;
-    root.responses[0] = r0;
-  } else if (root && typeof root === 'object' &&
-             (root.shopItems !== undefined || root.subscriberLevel !== undefined ||
-              root.currentCourse !== undefined ||
-              (root.id && root.trackingProperties))) {
-
+  } else if (isProfile(root)) {
     applyAll(root);
     changed = true;
-  } else {
-    $done({});
-    return;
   }
-
-  if (!changed) { $done({}); return; }
+  if (!changed) return $done({});
   var out = JSON.stringify(root);
-  if (out === body) { log('no-change'); $done({}); return; }
-
-  var shownSub = 'n/a';
-  try {
-    if (Object.prototype.toString.call(root.responses) === '[object Array]' && root.responses[0] && root.responses[0].body) {
-      shownSub = JSON.parse(root.responses[0].body).subscriberLevel;
-    } else if (root.subscriberLevel !== undefined) {
-      shownSub = root.subscriberLevel;
-    }
-  } catch (e) { shownSub = 'n/a'; }
-  log('ok vip sub=' + shownSub + ' xp=' + cfg.xp_boost + ' x' + cfg.multiplier +
-      ' unlock=' + cfg.unlock_all + ' ' + body.length + '->' + out.length);
-
+  if (out === body || out.length > 1024000) return $done({});
+  log('profile updated');
   var DROP = {
     'content-length': 1, 'content-encoding': 1, 'transfer-encoding': 1,
     'connection': 1, 'keep-alive': 1, etag: 1, digest: 1, 'content-md5': 1

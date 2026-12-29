@@ -595,7 +595,7 @@ function finish(e) {
   }
 }
 function main() {
-  var e = void 0 !== $response.status ? $response.status : $response.statusCode;
+  var e = $response.statusCode || $response.status;
   if (200 !== Number(e))
     return (
       console.log("spotify-proto: status " + e + ", pass-through"),
@@ -702,8 +702,7 @@ function main() {
       m.cohort +
       ") attributes=" +
       m.attributes +
-      " type=" +
-      m.accountType +
+      (m.accountType ? " type=" + m.accountType : "") +
       (m.trialsRemoved ? " trials-removed" : "") +
       " bytes=" +
       t.length +

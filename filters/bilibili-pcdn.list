@@ -1,3 +1,4 @@
+# 建议配套播放地址重写。仅有 PCDN 源时，拒绝规则可能导致播放失败。
 host-suffix, mcdn.bilivideo.cn, reject
 host-suffix, mcdn.bilivideo.com, reject
 host-suffix, mcdn.bilivideo.net, reject

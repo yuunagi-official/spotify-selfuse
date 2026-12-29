@@ -3,7 +3,8 @@ hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)\/?(?:\?[^#]*)?$ url request-header (\r\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\r\n]*(\r\n) request-header $1
 
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/ads\/v\d+\/ads\/?(?:\?[^#]*)?$ url script-echo-response https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-empty-pod.js
-^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?!ads\/v\d+\/ads\/?(?:\?[^#]*)?$)(?:ads\/|ad-logic\/|(?:[^?#]*\/)?ad-on-app-open(?:[/?]|$)|premium-marketing\/upsellOffer(?:[/?]|$)) url reject
+^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$ url reject-dict
+^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?!(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$)(?!ads\/v\d+\/ads\/?(?:\?[^#]*)?$)(?:ads\/|ad-logic\/|(?:[^?#]*\/)?ad-on-app-open(?:[/?]|$)|premium-marketing\/upsellOffer(?:[/?]|$)) url reject
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:pendragon|pam-view-service)(?:[/?]|$) url reject-dict
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service(?:[/?]|$) url reject-200
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/[^?#]*37i9dQZF1EYkqdzj48dyYq url reject-dict
