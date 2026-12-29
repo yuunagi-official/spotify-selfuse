@@ -1,35 +1,52 @@
 function qxReadBytes() {
-  var bb = typeof $response !== 'undefined' ? $response.bodyBytes : null;
+  var bb = typeof $response !== "undefined" ? $response.bodyBytes : null;
   if (bb) {
     if (bb instanceof ArrayBuffer) return new Uint8Array(bb);
-    if (bb.buffer) return new Uint8Array(bb.buffer, bb.byteOffset || 0, bb.byteLength);
+    if (bb.buffer)
+      return new Uint8Array(bb.buffer, bb.byteOffset || 0, bb.byteLength);
   }
-  var body = typeof $response !== 'undefined' ? $response.body : null;
+  var body = typeof $response !== "undefined" ? $response.body : null;
+  if (body instanceof ArrayBuffer) return new Uint8Array(body);
   if (body instanceof Uint8Array) return body;
-  if (typeof body === 'string') {
+  if (typeof body === "string") {
     var out = new Uint8Array(body.length);
-    for (var i = 0; i < body.length; i++) out[i] = body.charCodeAt(i) & 255;
+    for (var i = 0; i < body.length; i++) {
+      if (body.charCodeAt(i) > 255) throw new Error("non-binary text");
+      out[i] = body.charCodeAt(i);
+    }
     return out;
   }
   return new Uint8Array(0);
 }
 function qxSendBytes(bytes) {
-  if (bytes.length > 1000 * 1024) { console.log('Spotify: body over QX limit, pass-through'); $done({}); return; }
-  var src = (typeof $response !== 'undefined' && $response.headers) || {};
+  if (bytes.length > 1000 * 1024) {
+    console.log("Spotify: body over QX limit, pass-through");
+    $done({});
+    return;
+  }
+  var src = (typeof $response !== "undefined" && $response.headers) || {};
   var out = {};
   for (var k in src) {
     if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
     var lk = String(k).toLowerCase();
-    if (lk === 'content-encoding' || lk === 'content-length' || lk === 'transfer-encoding' || lk === 'etag' || lk === 'digest') continue;
+    if (
+      lk === "content-encoding" ||
+      lk === "content-length" ||
+      lk === "transfer-encoding" ||
+      lk === "etag" ||
+      lk === "digest"
+    )
+      continue;
     out[k] = src[k];
   }
-  $done({ bodyBytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), headers: out });
+  $done({
+    bodyBytes: bytes.buffer.slice(
+      bytes.byteOffset,
+      bytes.byteOffset + bytes.byteLength,
+    ),
+    headers: out,
+  });
 }
-
-const AD_FIELD = 6;
-const MIN_AD_SIZE = 12000;
-const UNKNOWN_FIELD = 1000;
-const MAX_DEPTH = 3;
 
 function readVarint(buf, pos) {
   let value = 0;
@@ -72,6 +89,8 @@ function parseFields(buf) {
     const start = pos;
     const key = readVarint(buf, pos);
     const no = Math.floor(key.value / 8);
+    if (!no || no > 0x1fffffff || fields.length >= 32768)
+      throw new Error("invalid or excessive fields");
     const wire = key.value % 8;
     pos = key.pos;
     let payloadStart = -1;
@@ -86,51 +105,60 @@ function parseFields(buf) {
       pos = payloadEnd;
     } else throw new Error("unsupported wire type " + wire);
     if (pos > buf.length) throw new Error("truncated field");
-    fields.push({ no, wire, raw: buf.subarray(start, pos), payloadStart, payloadEnd });
+    fields.push({
+      no,
+      wire,
+      raw: buf.subarray(start, pos),
+      payloadStart,
+      payloadEnd,
+    });
   }
   return fields;
 }
 
 function wrap(no, payload) {
-  return concat([Uint8Array.from(writeVarint(no * 8 + 2)), Uint8Array.from(writeVarint(payload.length)), payload]);
+  return concat([
+    Uint8Array.from(writeVarint(no * 8 + 2)),
+    Uint8Array.from(writeVarint(payload.length)),
+    payload,
+  ]);
 }
 
-function renameField(buf, depth, matches) {
+// Only descend into payloads that parse as complete messages. Keep opaque bytes.
+function stripAds(buf, depth = 0) {
   const fields = parseFields(buf);
-  for (let i = 0; i < fields.length; i++) {
-    const f = fields[i];
-    if (f.wire !== 2) continue;
-    const payload = buf.subarray(f.payloadStart, f.payloadEnd);
-    let replacement = null;
-    if (matches(f, payload)) replacement = wrap(UNKNOWN_FIELD, payload);
-    else if (depth < MAX_DEPTH) {
-      let inner = null;
+  let changed = false;
+  const parts = fields.map((f) => {
+    if (f.wire !== 2 || f.no === 1000) return f.raw;
+    const data = buf.subarray(f.payloadStart, f.payloadEnd);
+    if (f.no === 6 && data.length > 12000) {
+      changed = true;
+      return wrap(1000, data);
+    }
+    if (depth < 3 && data.length > 12000) {
       try {
-        inner = renameField(payload, depth + 1, matches);
-      } catch (e) {
-        inner = null;
+        const inner = stripAds(data, depth + 1);
+        if (inner) {
+          changed = true;
+          return wrap(f.no, inner);
+        }
+      } catch (_) {
+        /* Not a nested message. */
       }
-      if (inner) replacement = wrap(f.no, inner);
     }
-    if (replacement) {
-      const parts = fields.map((g, j) => (j === i ? replacement : g.raw));
-      return concat(parts);
-    }
-  }
-  return null;
+    return f.raw;
+  });
+  return changed ? concat(parts) : null;
 }
 
 try {
-  const bytes = qxReadBytes();
-  const out = renameField(bytes, 0, (f, payload) => f.no === AD_FIELD && payload.length > MIN_AD_SIZE);
-  if (out) {
-    console.log("Spotify search: sponsored block hidden");
-    qxSendBytes(out);
-  } else {
-    console.log("Spotify search: no sponsored block found");
-    $done({});
-  }
+  const status = Number($response.status || $response.statusCode || 200);
+  const bytes = status === 200 ? qxReadBytes() : null;
+  const out =
+    bytes && bytes.length && bytes.length <= 1024000 && stripAds(bytes);
+  if (out) qxSendBytes(out);
+  else $done({});
 } catch (e) {
-  console.log(`Spotify search: response left unchanged (${e})`);
+  console.log("Spotify: invalid response, pass-through");
   $done({});
 }
