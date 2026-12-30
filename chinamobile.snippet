@@ -1,3 +1,4 @@
+#@visual 1
 # 中国移动去广告 | 自用整合版，勿与原版重复启用
 # @ddgksf2013 V1.0.2 https://ddgksf2013.top/rewrite/ChinaMobileAds.conf
 # @Yuheng https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
@@ -7,30 +8,53 @@ hostname = client.app.coc.10086.cn, apm.app.coc.10086.cn, ad.mcloud.139.com, fin
 
 # 开屏 · 参考 https://github.com/your98k/Rule-Hub/blob/main/Stash/ChinaMobile.stoverride
 # 仅拦已解密主机上的启动配置与旧版广告列表。若启动异常，先关闭下方 startInit 规则。
+#@qx cmsplash 开屏广告
 ^https?://client\.app\.coc\.10086\.cn(?::(?:80|443))?/biz-orange/DN/init/startInit/?(?:[?#]|$) url reject-dict
+#@qx cmsplash 开屏广告
 ^https?://client\.app\.coc\.10086\.cn(?::(?:80|443))?/biz-orange/DN/explorePage/getAdverList/?(?:[?#]|$) url reject-dict
 
 # 墨鱼 · 底部导航与页面净化
+#@qx cmnav 底部导航
 ^https:\/\/ddgksf2013\.top\/__qx_chinamobile_blank__\/(aigou|entertainment)(\?|$) url script-echo-response https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmnav 底部导航
 ^https:\/\/dev\.coc\.10086\.cn\/coc3\/canvas\/rightsmarket-h5-canvas\/online\/home\?([^#]*&)?channelCode=P00000008211(&|$) url script-echo-response https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmnav 底部导航
 ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/bottomNavigationService\/getNavigationInfo(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmnav 底部导航
 ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/init\/getNavigation(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmhometop 首页顶部
 ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/homePage\/getTopAreaList(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmmypage 我的页面
 ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/myPageNew\/getMyPageNew(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmmypage 我的页面
 ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/mypage\/getMyPageWaterFall(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmhomefeed 首页推荐
 ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/multipleInterfaces\/aggregationData(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmhomepopup 首页弹窗
 ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/homepagePopup\/getSortInfo(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmfloating 首页悬浮广告
 ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/dropsAdverService\/getDropsAdverNew(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmhometop 首页顶部
 ^https:\/\/apm\.app\.coc\.10086\.cn\/biz-orange\/DN\/titleBar\/getMetaverse(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmdiscover 发现页广告
 ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/explorePage\/getAdverListNew(?=[/?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+#@qx cmadslot 广告位过滤
 ^https:\/\/ad\.mcloud\.139\.com\/advertapi\/adv-filter\/adv-filter\/AdInfoFilter\/getAdInfos(?=[/?#]|$) url jsonjq-response-body 'if (.body? | type) == "array" then .body |= map(select((.adPosId? // "" | tostring) != "66283")) else . end'
+#@qx cmwallet 钱包广告
 ^https:\/\/fintech\.12580life\.com\/fintech\/wallet\/v1\/floor\/banner(?=[/?#]|$) url jsonjq-response-body 'if (.list? | type) == "array" then .list = [] else . end'
+#@qx cmwallet 钱包广告
 ^https:\/\/fintech\.12580life\.com\/fintech\/wallet\/v1\/cornerContentQuery(?=[/?#]|$) url jsonjq-response-body 'if (.list? | type) == "array" then .list |= map(select((((.angularContent? // null) | type) == "string" and .angularContent != "") | not)) else . end'
 
 # Yuheng · 下拉、悬浮、首页顶部、弹窗、办理横幅、我的弹窗
+#@qx cmpulldown 首页下拉
 ^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/newTopPullSecond\/getNewTopPullList(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+#@qx cmfloating 首页悬浮广告
 ^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/emotionMarket\/getEmotionMarketNew(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+#@qx cmhometop 首页顶部
 ^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/homeArea\/getTopAreaList(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+#@qx cmhomepopup 首页弹窗
 ^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/popupWindow\/getDetail(?=[/?#]|$) url reject-200
+#@qx cmbusiness 办理页横幅
 ^https?:\/\/h\.app\.coc\.10086\.cn\/biz-orange\/DH\/navigation\/getNavigationNewInfo(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+#@qx cmmypopup 我的弹窗
 ^https?:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/DN\/friendShake\/getShakeList(?=[/?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js

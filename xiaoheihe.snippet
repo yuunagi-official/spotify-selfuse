@@ -1,5 +1,8 @@
+#@visual 1
 hostname = api.xiaoheihe.cn
 
+#@qx xhhsplash 开屏广告
 ^https:\/\/api\.xiaoheihe\.cn(?::443)?\/account\/get_ads_info_v2\/?(?:[?#]|$) url reject-dict
 
+#@qx xhhfeed 信息流广告
 ^https:\/\/api\.xiaoheihe\.cn(?::443)?\/bbs\/app\/feeds\/news\/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/xiaoheihe-feed-ads.js

@@ -1,15 +1,27 @@
+#@visual 1
 hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com, *-spclient.wg.spotify.com
 
+#@qx spconfig 配置与缓存
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)\/?(?:\?[^#]*)?$ url request-header (\r\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\r\n]*(\r\n) request-header $1
 
+#@qx spads 广告与推广
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/ads\/v\d+\/ads\/?(?:\?[^#]*)?$ url script-echo-response https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-empty-pod.js
+#@qx spads 广告与推广
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$ url reject-dict
+#@qx spads 广告与推广
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?!(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$)(?!ads\/v\d+\/ads\/?(?:\?[^#]*)?$)(?:ads\/|ad-logic\/|(?:[^?#]*\/)?ad-on-app-open(?:[/?]|$)|premium-marketing\/upsellOffer(?:[/?]|$)) url reject
+#@qx sppromotion 应用内推广
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:pendragon|pam-view-service)(?:[/?]|$) url reject-dict
+#@qx spadreports 广告上报
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service(?:[/?]|$) url reject-200
+#@qx spplaylist 推广歌单
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/[^?#]*37i9dQZF1EYkqdzj48dyYq url reject-dict
 
+#@qx spsearch 搜索广告
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/browsita\/v\d+\/browse(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-search-ad.js
+#@qx sphome 首页广告
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v\d+\/home(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-home-ad.js
+#@qx spscroll 滚动流广告
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify(?::|%3[Aa]|[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-scroll-ad.js
+#@qx spconfig 配置与缓存
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes))\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-proto.js

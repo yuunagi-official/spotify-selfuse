@@ -44,6 +44,16 @@
     }
   } catch (e) {}
 
+  // Quantumult X exposes script URL fragment parameters as strings here.
+  var variables = typeof $environment !== "undefined" && $environment && $environment.variables;
+  if (variables && typeof variables === "object" && !Array.isArray(variables)) {
+    if (variables.mode === "inline" || variables.mode === "alternatives") CONFIG.mode = variables.mode;
+    if (variables.preferHuman === "0" || variables.preferHuman === "1") CONFIG.preferHuman = variables.preferHuman === "1";
+    if (variables.timeoutMs === "2500" || variables.timeoutMs === "4000" || variables.timeoutMs === "6000") {
+      CONFIG.timeoutMs = Number(variables.timeoutMs);
+    }
+  }
+
   function log(msg) {
     if (CONFIG.debug) {
       try { console.log("[spotify-lyrics-zh] " + msg); } catch (e) {}

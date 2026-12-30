@@ -1,3 +1,6 @@
+#@visual 1
+#@param batch 处理批量响应
+#@param profile 处理单独的用户资料响应
 hostname = ios-api-*.duolingo.com, ios-api-*.duolingo.cn, api*.duolingo.com, api*.duolingo.cn
 
 ^https?://(?:ios-api-[a-z0-9-]+|api[0-9]*)\.duolingo\.c(?:n|om)(?::(?:80|443))?/2023-05-23/(?:batch|users/[^/?#]+)/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/duolingo-max.js

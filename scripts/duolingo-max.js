@@ -22,6 +22,8 @@
   try { root = JSON.parse(body); } catch (e) { $done({}); return; }
   if (!root || typeof root !== 'object') { $done({}); return; }
 
+  var switches = typeof $environment !== 'undefined' && $environment && $environment.variables;
+  if (switches && switches[Array.isArray(root.responses) ? 'batch' : 'profile'] === '0') return $done({});
   var now = Math.floor(Date.now() / 1000);
 
   function applyGold(u) {
