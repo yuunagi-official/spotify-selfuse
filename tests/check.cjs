@@ -96,13 +96,46 @@ for (const [url, p] of Object.entries({
   "https://api.xiaoheihe.cn:443/bbs/app/feeds/news/": "xiaoheihe",
   "https://weatherkit.apple.com/api/v1/weatherAlerts?ids=23.1%2C-14.9":
     "weatherkit",
-  "https://client.app.coc.10086.cn/biz-orange/DN/init/startInit?x":
-    "chinamobile",
 })) {
   assert.deepEqual(match(url), [p + ".snippet"], url);
   assert.deepEqual(match(url.replace(/^(https:\/\/[^/:]+)/, "$1.invalid")), []);
 }
 assert.deepEqual(match("https://api.xiaoheihe.cn/bbs/app/feeds/newsExtra"), []);
+
+const startInitPath = "/biz-orange/DN/init/startInit";
+{
+  const host = "client.app.coc.10086.cn";
+  const base = "https://" + host + "/biz-orange/DN/";
+  const actions = (path) => rules.filter((r) => r.re.test(base + path)).map((r) => r.action);
+  assert.deepEqual(actions("explorePage/getAdverList?x=1"), ["reject-dict"]);
+  assert.deepEqual(actions("explorePage/getAdverListNew"), [
+    "script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js",
+  ]);
+  assert.deepEqual(actions("uamonekeylogin/autoLogin"), []);
+  assert.deepEqual(match("https://app.10086.cn" + startInitPath), []);
+  const origins = [`https://${host}`, `https://${host}:443`, `http://${host}`];
+  for (const origin of origins) {
+    for (const suffix of ["", "/", "?x=1", "/?x=1"]) {
+      const url = origin + startInitPath + suffix;
+      const matched = rules
+        .filter((r) => r.re.test(url))
+        .map(({ p, action }) => ({ p, action }));
+      assert.deepEqual(
+        matched,
+        [{ p: "chinamobile.snippet", action: "reject-dict" }],
+        url,
+      );
+    }
+  }
+  for (const url of [
+    `https://${host}${startInitPath}Extra`,
+    `https://${host}${startInitPath}/details`,
+    `https://${host}.invalid${startInitPath}`,
+    `https://fake.${host}${startInitPath}`,
+    `https://${host}/biz-orange/DN/login/login`,
+  ])
+    assert.deepEqual(match(url), [], url);
+}
 
 async function run(
   name,
