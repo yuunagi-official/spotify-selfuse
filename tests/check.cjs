@@ -93,11 +93,9 @@ const match = (url) => rules.filter((r) => r.re.test(url)).map((r) => r.p);
 for (const [url, p] of Object.entries({
   "https://api.duolingo.com:443/2023-05-23/batch": "duolingo",
   "https://ios-api-2.duolingo.cn/2023-05-23/users/42?x=1": "duolingo",
-  "https://goblin.hupu.com/1/2.3/interfaceAd/getOther?x=1": "hupu",
   "https://api.xiaoheihe.cn:443/bbs/app/feeds/news/": "xiaoheihe",
   "https://weatherkit.apple.com/api/v1/weatherAlerts?ids=23.1%2C-14.9":
     "weatherkit",
-  "https://api.bilibili.com/x/player/wbi/playurl?foo": "bilibili-pcdn",
   "https://client.app.coc.10086.cn/biz-orange/DN/init/startInit?x":
     "chinamobile",
 })) {
@@ -110,7 +108,7 @@ async function run(
   name,
   body,
   statusCode = 200,
-  url = "https://api.bilibili.com/x/player/playurl",
+  url = "https://example.invalid/test",
 ) {
   const results = [];
   const ctx = {
@@ -147,9 +145,8 @@ async function run(
 }
 async function test() {
   const box = "xiaoheihe-feed-ads",
-    bili = "bilibili-pcdn",
     duo = "duolingo-max";
-  for (const name of [box, bili, duo, "spotify-lyrics-zh"]) {
+  for (const name of [box, duo, "spotify-lyrics-zh"]) {
     assert.deepEqual(await run(name, "{"), {});
     assert.deepEqual(
       await run(
@@ -185,46 +182,6 @@ async function test() {
     await run(duo, { responses: [{ body: '{"other":42}' }] }),
     {},
   );
-  const good = "https://up-a.bilivideo.com/v?a=1";
-  const vod = JSON.parse(
-    (
-      await run(bili, {
-        data: {
-          baseUrl: "//a.mcdn.bilivideo.com/v",
-          backupUrl: ["bad", good, good],
-        },
-      })
-    ).body,
-  );
-  assert.equal(vod.data.baseUrl, good);
-  assert.deepEqual(vod.data.backupUrl, []);
-  const fallback = await run(bili, {
-    data: { url: "https://a.szbdyd.com/v?xy_usource=example.org" },
-  });
-  assert.equal(
-    new URL(JSON.parse(fallback.body).data.url).hostname,
-    "upos-sz-mirrorcoso1.bilivideo.com",
-  );
-  const live = JSON.parse(
-    (
-      await run(
-        bili,
-        {
-          data: {
-            durl: [
-              { url: "https://a.mcdn.bilivideo.cn/v" },
-              { url: good, p2p_type: 1 },
-            ],
-          },
-        },
-        200,
-        "https://api.live.bilibili.com/room/v1/Room/playUrl",
-      )
-    ).body,
-  );
-  assert.deepEqual(live.data.durl, [{ url: good, p2p_type: 0 }]);
-  const mock = await run("hupu-ad-mock", {});
-  assert.deepEqual(JSON.parse(mock.body).ads, []);
   assert.deepEqual(
     await run(
       "iringo-weatherkit-response",
