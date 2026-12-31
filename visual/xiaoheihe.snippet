@@ -1,0 +1,12 @@
+#!name=小黑盒去广告
+#!desc=分别控制启动广告和社区信息流。
+#!author=yuunagi-official
+#!version=2026.12.31
+#!arg switch 过滤开屏广告 = true
+#!arg switch 过滤信息流广告 = true
+
+hostname = api.xiaoheihe.cn
+
+{{{过滤开屏广告}}} ^https:\/\/api\.xiaoheihe\.cn(?::443)?\/account\/get_ads_info_v2\/?(?:[?#]|$) url reject-dict
+
+{{{过滤信息流广告}}} ^https:\/\/api\.xiaoheihe\.cn(?::443)?\/bbs\/app\/feeds\/news\/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/xiaoheihe-feed-ads.js

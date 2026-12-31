@@ -23,7 +23,8 @@
   if (!root || typeof root !== 'object') { $done({}); return; }
 
   var switches = typeof $environment !== 'undefined' && $environment && $environment.variables;
-  if (switches && switches[Array.isArray(root.responses) ? 'batch' : 'profile'] === '0') return $done({});
+  var enabled = switches && switches[Array.isArray(root.responses) ? 'batch' : 'profile'];
+  if (enabled === '0' || enabled === 'false') return $done({});
   var now = Math.floor(Date.now() / 1000);
 
   function applyGold(u) {

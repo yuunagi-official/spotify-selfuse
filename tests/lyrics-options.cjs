@@ -53,6 +53,13 @@ async function check({ globals = {}, mode = "alternatives", human = true, timeou
 async function main() {
   await check();
   await check({
+    globals: { $environment: { variables: { preferHuman: "false", mode: "inline", timeoutMs: "6000" } } },
+    human: false, mode: "inline", timeout: 6000,
+  });
+  await check({
+    globals: { $argument: "preferHuman=false", $environment: { variables: { preferHuman: "true" } } },
+  });
+  await check({
     globals: { $environment: { variables: { mode: "inline", preferHuman: "0", timeoutMs: "2500" } } },
     mode: "inline",
     human: false,

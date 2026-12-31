@@ -182,10 +182,10 @@ for (const [file, values, fragment, count] of [
 for (const batch of [true,false]) {
   const profile = {shopItems:[]};
   const body = JSON.stringify(batch ? {responses:[{body:profile}]} : profile);
-  for (const key of ["batch","profile"]) {
+  for (const key of ["batch","profile"]) for (const disabled of ["0","false"]) {
     let answer;
     vm.runInNewContext(readFileSync(join(repository,"scripts/duolingo-max.js"),"utf8"),{
-      $environment:{variables:{[key]:"0"}},$response:{body},$done:x=>answer=x});
+      $environment:{variables:{[key]:disabled}},$response:{body},$done:x=>answer=x});
     assert.equal(!!answer.body, batch !== (key==="batch"));
   }
 }

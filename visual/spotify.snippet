@@ -1,0 +1,28 @@
+#!name=Spotify 去广告
+#!desc=首页、搜索和滚动流可分别关闭。配置响应和缓存请求头联动。
+#!author=yuunagi-official
+#!version=2026.12.31
+#!arg switch 处理配置与缓存 = true
+#!arg switch 过滤广告与推广 = true
+#!arg switch 过滤应用内推广 = true
+#!arg switch 拦截广告上报 = true
+#!arg switch 过滤推广歌单 = true
+#!arg switch 过滤搜索广告 = true
+#!arg switch 过滤首页广告 = true
+#!arg switch 过滤滚动流广告 = true
+
+hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com, *-spclient.wg.spotify.com
+
+{{{处理配置与缓存}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)\/?(?:\?[^#]*)?$ url request-header (\r\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\r\n]*(\r\n) request-header $1
+
+{{{过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/ads\/v\d+\/ads\/?(?:\?[^#]*)?$ url script-echo-response https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-empty-pod.js
+{{{过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$ url reject-dict
+{{{过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?!(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$)(?!ads\/v\d+\/ads\/?(?:\?[^#]*)?$)(?:ads\/|ad-logic\/|(?:[^?#]*\/)?ad-on-app-open(?:[/?]|$)|premium-marketing\/upsellOffer(?:[/?]|$)) url reject
+{{{过滤应用内推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:pendragon|pam-view-service)(?:[/?]|$) url reject-dict
+{{{拦截广告上报}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service(?:[/?]|$) url reject-200
+{{{过滤推广歌单}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/[^?#]*37i9dQZF1EYkqdzj48dyYq url reject-dict
+
+{{{过滤搜索广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/browsita\/v\d+\/browse(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-search-ad.js
+{{{过滤首页广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v\d+\/home(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-home-ad.js
+{{{过滤滚动流广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify(?::|%3[Aa]|[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-scroll-ad.js
+{{{处理配置与缓存}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes))\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-proto.js

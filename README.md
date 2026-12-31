@@ -1,47 +1,18 @@
 # Quantumult X 重写与分流
 
-**[全部导入 QX · 6 项重写 + 2 组分流](https://quantumult.app/x/open-app/add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fspotify.snippet%2C%20tag%3DSpotify%20%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fspotify-lyrics.snippet%2C%20tag%3DSpotify%20%E6%AD%8C%E8%AF%8D%E5%8F%8C%E8%AF%AD%E7%BF%BB%E8%AF%91%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fxiaoheihe.snippet%2C%20tag%3D%E5%B0%8F%E9%BB%91%E7%9B%92%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fduolingo.snippet%2C%20tag%3D%E5%A4%9A%E9%82%BB%E5%9B%BD%E4%BC%9A%E5%91%98%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fweatherkit.snippet%2C%20tag%3DiOS%20%E5%A4%A9%E6%B0%94%E5%85%A8%E5%8A%9F%E8%83%BD%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fchinamobile.snippet%2C%20tag%3D%E4%B8%AD%E5%9B%BD%E7%A7%BB%E5%8A%A8%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%2C%22filter_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Ffilters%2Fduolingo.list%2C%20tag%3D%E5%A4%9A%E9%82%BB%E5%9B%BD%E5%88%86%E6%B5%81%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Ffilters%2Fweatherkit.list%2C%20tag%3DiOS%20%E5%A4%A9%E6%B0%94%E5%88%86%E6%B5%81%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%5D%7D)**
+**[可视化版 · 6 项重写与配套分流 →](visual/README.md)**
+
+[普通版 · 全部导入 QX · 6 项重写 + 2 组分流](https://quantumult.app/x/open-app/add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fspotify.snippet%2C%20tag%3DSpotify%20%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fspotify-lyrics.snippet%2C%20tag%3DSpotify%20%E6%AD%8C%E8%AF%8D%E5%8F%8C%E8%AF%AD%E7%BF%BB%E8%AF%91%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fxiaoheihe.snippet%2C%20tag%3D%E5%B0%8F%E9%BB%91%E7%9B%92%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fduolingo.snippet%2C%20tag%3D%E5%A4%9A%E9%82%BB%E5%9B%BD%E4%BC%9A%E5%91%98%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fweatherkit.snippet%2C%20tag%3DiOS%20%E5%A4%A9%E6%B0%94%E5%85%A8%E5%8A%9F%E8%83%BD%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fchinamobile.snippet%2C%20tag%3D%E4%B8%AD%E5%9B%BD%E7%A7%BB%E5%8A%A8%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%2C%22filter_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Ffilters%2Fduolingo.list%2C%20tag%3D%E5%A4%9A%E9%82%BB%E5%9B%BD%E5%88%86%E6%B5%81%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Ffilters%2Fweatherkit.list%2C%20tag%3DiOS%20%E5%A4%A9%E6%B0%94%E5%88%86%E6%B5%81%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%5D%7D)
 
 [只导入全部分流（8 条）](https://quantumult.app/x/open-app/add-resource?remote-resource=%7B%22filter_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Ffilters%2Fduolingo.list%2C%20tag%3D%E5%A4%9A%E9%82%BB%E5%9B%BD%E5%88%86%E6%B5%81%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Ffilters%2Fweatherkit.list%2C%20tag%3DiOS%20%E5%A4%A9%E6%B0%94%E5%88%86%E6%B5%81%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%5D%7D) · [只导入全部重写](https://quantumult.app/x/open-app/add-resource?remote-resource=%7B%22rewrite_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fspotify.snippet%2C%20tag%3DSpotify%20%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fspotify-lyrics.snippet%2C%20tag%3DSpotify%20%E6%AD%8C%E8%AF%8D%E5%8F%8C%E8%AF%AD%E7%BF%BB%E8%AF%91%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fxiaoheihe.snippet%2C%20tag%3D%E5%B0%8F%E9%BB%91%E7%9B%92%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fduolingo.snippet%2C%20tag%3D%E5%A4%9A%E9%82%BB%E5%9B%BD%E4%BC%9A%E5%91%98%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fweatherkit.snippet%2C%20tag%3DiOS%20%E5%A4%A9%E6%B0%94%E5%85%A8%E5%8A%9F%E8%83%BD%2C%20update-interval%3D86400%2C%20enabled%3Dtrue%22%2C%22https%3A%2F%2Fraw.githubusercontent.com%2Fyuunagi-official%2Fspotify-selfuse%2Fmain%2Fchinamobile.snippet%2C%20tag%3D%E4%B8%AD%E5%9B%BD%E7%A7%BB%E5%8A%A8%E5%8E%BB%E5%B9%BF%E5%91%8A%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D)
 
 用 iPhone 点链接，在 QX 中按提示确认。已装过全部重写，选「只导入全部分流」即可。资源默认启用，每 24 小时更新。
 
-## 可视化设置（Quantumult X 1.10.0 build 991 及以上）
+## 可视化设置
 
-原链接和一键导入默认保留原功能。只更新重写不会自动开启面板。下列选项需要支持本仓库注释的解析器。
+[进入 KOP-XIAO 原版可视化设置与测试说明](visual/README.md)。已装普通版的用户请编辑现有链接，将文件名移到 `main/visual/` 下，开启资源解析器，更新一次。普通版和可视化版只需启用一种。两版共用脚本与配套分流。
 
-| 重写 | 可设置的功能 |
-| --- | --- |
-| 中国移动 | 开屏、底部导航、弹窗、钱包等 13 组。启动异常时可单独关闭开屏过滤。 |
-| 小黑盒 | 开屏、信息流分别控制 |
-| Spotify | 首页、搜索、滚动流、推广等 8 组，配置和缓存联动 |
-| Spotify 歌词 | 备选译文或同屏显示、优先人工译文、主翻译接口单批超时 |
-| iOS 天气 | 天气增强整体开关、脚本计算时的空气质量指数标准。部分上游来源固定标准。 |
-| 多邻国 | 分别处理批量和单独资料响应 |
-
-1. 先备份原解析器。**使用 KOP-XIAO 等订阅转换功能时，不要直接用 visual.js 替换全局解析器。** 采用下方兼容构建。只使用原生 QX 格式、无需其他转换的用户可单独使用 [轻量解析器](https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/parser/visual.js)，它对其他资源仅原样返回。
-2. 在 QX 设置好兼容解析器后，只为需要定制的重写开启「资源解析器」（`opt-parser=true`），成功更新一次，再编辑资源链接进入「可视化」。首次更新前没有原始内容，面板不会显示这些开关。
-3. 保存面板，再保存资源。非默认设置保存在链接的 `#` 后，例如 `#cmsplash=0`。删除对应参数恢复默认。已缓存的脚本也需更新才能使用脚本内选项。回退时移除这些参数并关闭该重写的解析器。
-4. 标有 `#@visual 1` 的原生重写使用专用面板，未知参数保留但不执行，不叠加其他转换参数。关闭全部规则时保留禁用行和 hostname。若不需要整个资源，请直接取消勾选。配套分流单独控制。
-
-<details>
-<summary>本地构建与验证兼容解析器</summary>
-
-适配 KOP-XIAO 2026-12-16 和 2026-12-26 的脚本结构。用自己信任的原版脚本在仓库根目录运行以下命令。合并文件仅本地使用，上游更新后需重新构建并测试。
-
-```sh
-node parser/combine.cjs original.js combined.js
-node tests/fallback.cjs original.js combined.js
-node tests/visual.cjs combined.js
-node tests/lyrics-options.cjs
-node tests/check.cjs
-```
-
-使用生成的 combined.js 作为资源解析器，保留原文件以便回退。实现参照 [官方 v2 协议](https://github.com/crossutility/Quantumult-X/blob/master/parser-helper-protocol.md)。每行 `#@qx` 指定紧随其后的规则开关，同名联动。`#@param` 用于本仓库脚本参数，枚举的第一项为默认值。
-
-</details>
-
-## 按应用导入
+## 普通版按应用导入
 
 | 应用 | 配套导入 | 只装重写 | 只装分流 |
 | --- | --- | --- | --- |

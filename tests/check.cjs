@@ -266,3 +266,21 @@ test().catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
+
+const visualLinks = [...read("visual/README.md").matchAll(/add-resource\?remote-resource=([^\s)]+)/g)]
+  .map(m => JSON.parse(decodeURIComponent(m[1])));
+assert.equal(visualLinks.length, links.length);
+for (const [i, obj] of links.entries()) {
+  const expected = { ...obj };
+  if (obj.rewrite_remote) {
+    expected.rewrite_remote = obj.rewrite_remote.map(line =>
+      line.replace(root, root + "visual/").replace(", opt-parser=false", "")
+        .replace(", enabled=true", ", opt-parser=true, enabled=true"));
+    for (const line of expected.rewrite_remote)
+      assert(fs.existsSync(line.split(",")[0].slice(root.length)));
+  }
+  const canonical = item => JSON.stringify(item, ["rewrite_remote","filter_remote"]);
+  assert(visualLinks.some(item => canonical(item) === canonical(expected)), "missing visual import " + i);
+}
+require("../parser/build-kop.cjs");
+console.log("KOP-XIAO import links checked:", visualLinks.length);
