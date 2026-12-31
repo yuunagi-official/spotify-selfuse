@@ -1,5 +1,5 @@
 #!name=Spotify 去广告
-#!desc=首页、搜索和滚动流可分别关闭。配置响应和缓存请求头联动。
+#!desc=歌词翻译可单独开启。alternatives 使用备选译文，inline 同屏显示双语。
 #!author=yuunagi-official
 #!version=2026.12.31
 #!arg switch 处理配置与缓存 = true
@@ -10,6 +10,10 @@
 #!arg switch 过滤搜索广告 = true
 #!arg switch 过滤首页广告 = true
 #!arg switch 过滤滚动流广告 = true
+#!arg switch 启用歌词翻译 = false
+#!arg select 歌词显示 = alternatives | inline
+#!arguments=优先查询人工译文:true
+#!arg select 机器翻译单批超时（毫秒） = 4000 | 2500 | 6000
 
 hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com, *-spclient.wg.spotify.com
 
@@ -26,3 +30,7 @@ hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com
 {{{过滤首页广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v\d+\/home(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-home-ad.js
 {{{过滤滚动流广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify(?::|%3[Aa]|[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-scroll-ad.js
 {{{处理配置与缓存}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes))\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-proto.js
+
+# 歌词翻译
+{{{启用歌词翻译}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:[/?]|$) url request-header (\r\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\r\n]*(\r\n) request-header $1
+{{{启用歌词翻译}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-lyrics-zh.js?v=41dfcff2a0c0#mode={{{歌词显示}}}&preferHuman={{{优先查询人工译文}}}&timeoutMs={{{机器翻译单批超时（毫秒）}}}

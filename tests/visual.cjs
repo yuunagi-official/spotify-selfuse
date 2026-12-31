@@ -105,7 +105,7 @@ function save(panel, values, file) {
 }
 
 const annotatedFiles = ["chinamobile.snippet", "spotify.snippet", "weatherkit.snippet", "xiaoheihe.snippet"];
-const files = [...annotatedFiles, "duolingo.snippet", "spotify-lyrics.snippet"];
+const files = [...annotatedFiles, "duolingo.snippet"];
 const passthrough = "other=keep%2fraw+data&extra=%E4%B8%AD";
 let switchCount = 0;
 
@@ -158,7 +158,6 @@ for (const file of files) {
 console.log(`Visual QX parser checked ${files.length} rewrites and ${switchCount} switches`);
 
 for (const [file, values, fragment, count] of [
-  ["spotify-lyrics.snippet", {mode:"inline",preferHuman:false,timeoutMs:"2500"}, "mode=inline&preferHuman=0&timeoutMs=2500", 1],
   ["duolingo.snippet", {batch:false,profile:false}, "batch=0&profile=0", 1],
   ["weatherkit.snippet", {aqi:"WAQI_InstantCast_CN"}, "aqi=WAQI_InstantCast_CN", 5],
 ]) {

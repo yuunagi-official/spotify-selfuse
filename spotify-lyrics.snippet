@@ -1,8 +1,0 @@
-#@visual 1
-#@param mode 歌词显示 alternatives:备选译文 inline:原文与译文同屏
-#@param preferHuman 优先查询人工译文
-#@param timeoutMs 机器翻译单批超时 4000:4秒 2500:2.5秒 6000:6秒
-hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com, *-spclient.wg.spotify.com
-
-^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:[/?]|$) url request-header (\r\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\r\n]*(\r\n) request-header $1
-^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-lyrics-zh.js

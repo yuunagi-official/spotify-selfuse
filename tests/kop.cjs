@@ -7,7 +7,7 @@ const parser = new vm.Script(read(process.argv[2]), {filename:"resource-parser.j
 const version = require("node:crypto").createHash("sha256")
   .update(read("scripts/spotify-lyrics-zh.js")).digest("hex").slice(0,12);
 const base = "https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/visual/";
-const counts = {chinamobile:13, xiaoheihe:2, spotify:8, "spotify-lyrics":3, duolingo:2, weatherkit:2};
+const counts = {chinamobile:13, xiaoheihe:2, spotify:12, duolingo:2, weatherkit:2};
 const lines = s => s.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("#"));
 function run(resource, build) {
   const answers = [];
@@ -63,15 +63,31 @@ for (const build of [991,992]) {
       });
       const actual = output.filter(l=>!l.startsWith("hostname"));
       assert.deepEqual(actual,expected,id+" "+hash);
-      if (id === "spotify-lyrics") {
-        const url = new URL(actual.find(l=>l.includes(" url script-response-body ")).split(" ").pop());
+      if (id === "spotify") {
+        const lyrics = actual.filter(l=>l.includes("color-lyrics"));
+        assert.equal(lyrics.length,2);
+        const enabled = config["启用歌词翻译"];
+        const separator = enabled ? " url " : " -url ";
+        const [pattern, header] = lyrics[0].split(separator);
+        assert.ok(header?.startsWith("request-header "));
+        assert.equal(lyrics[1].split(separator)[0],pattern);
+        assert.ok(lyrics[1].includes(separator+"script-response-body "));
+        const re = new RegExp(pattern);
+        const path = "https://ap-spclient.wg.spotify.com:443/color-lyrics/v2/track/";
+        assert(re.test(path+"a".repeat(22)+"?format=json"));
+        assert(!re.test(path+"a".repeat(21)));
+        assert(!re.test(path+"a".repeat(23)));
+        assert(!re.test(path.replace(".com:",".com.invalid:")+"a".repeat(22)));
+        const url = new URL(lyrics[1].split(" ").pop());
+        assert.equal(url.origin+url.pathname,base.replace("/visual/","/scripts/spotify-lyrics-zh.js"));
+        assert.equal(actual.filter(l=>l.includes("spotify-lyrics-zh.js")).length,1);
         assert.equal(url.search, "?v="+version);
         const args = new URLSearchParams(url.hash.slice(1));
         assert.equal(args.get("mode"),config["歌词显示"]);
         assert.equal(args.get("preferHuman"),String(config["优先查询人工译文"]));
         assert.equal(args.get("timeoutMs"),config["机器翻译单批超时（毫秒）"]);
       }
-      assert.deepEqual(clean(actual).map(l=>l.replace(" -url "," url ")),clean(original));
+      assert.deepEqual(clean(actual.filter(l=>id!=="spotify" || !l.includes("color-lyrics"))).map(l=>l.replace(" -url "," url ")),clean(original));
       assert.doesNotMatch(result.content,/\{\{\{/);
       variants++;
     }
@@ -79,9 +95,9 @@ for (const build of [991,992]) {
     const off = {...defaults};
     for (const item of items) {
       if (item.type==="switch") {
-        assert.equal(item.value,true);
+        assert.equal(item.value,item.label!=="启用歌词翻译");
         off[item.key] = false;
-        check({...defaults,[item.key]:false});
+        check({...defaults,[item.key]:!item.value});
       } else {
         assert.equal(item.type,"select");
         for (const option of item.options) check({...defaults,[item.key]:option.value});
@@ -89,10 +105,16 @@ for (const build of [991,992]) {
       }
     }
     check(off);
-    if (id === "spotify-lyrics") {
-      for (const mode of items[0].options) for (const prefer of [true,false]) for (const time of items[2].options)
-        check({[items[0].key]:mode.value,[items[1].key]:prefer,[items[2].key]:time.value});
+    if (id === "spotify") {
+      const byName = Object.fromEntries(items.map(item=>[item.label,item]));
+      const gate = byName["启用歌词翻译"].key, mode = byName["歌词显示"];
+      const prefer = byName["优先查询人工译文"].key, time = byName["机器翻译单批超时（毫秒）"];
+      assert.equal(api.uiToHash({...defaults,[gate]:true}),"arg."+encodeURIComponent("启用歌词翻译")+"=true");
+      for (const state of [true,false]) for (const m of mode.options)
+        for (const human of [true,false]) for (const t of time.options)
+          check({...defaults,[gate]:state,[mode.key]:m.value,[prefer]:human,[time.key]:t.value});
+      check({...off,[gate]:true});
     }
   }
-  console.log("QX",build,"verified 30 controls across 6 rewrites,",variants,"cases");
+  console.log("QX",build,"verified 31 controls across 5 rewrites,",variants,"cases");
 }

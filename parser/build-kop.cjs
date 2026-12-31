@@ -8,11 +8,26 @@ const lyricsVersion = createHash("sha256")
 const meta = {
   chinamobile: ["中国移动去广告", "启动或登录异常时，先关闭开屏过滤。底栏开关会同步控制配套页面。"],
   xiaoheihe: ["小黑盒去广告", "分别控制启动广告和社区信息流。"],
-  spotify: ["Spotify 去广告", "首页、搜索和滚动流可分别关闭。配置响应和缓存请求头联动。"],
-  "spotify-lyrics": ["Spotify 歌词双语翻译", "alternatives 使用备选译文，inline 同屏显示双语。主翻译接口按批次计时。"],
+  spotify: ["Spotify 去广告", "歌词翻译可单独开启。alternatives 使用备选译文，inline 同屏显示双语。"],
   weatherkit: ["iOS 天气全功能", "天气请求与响应联动。EU、CN、US 对应欧洲、中国、美国标准，仅影响脚本自行计算的指数。"],
   duolingo: ["多邻国", "可分别处理批量响应和单独的用户资料响应。"],
 };
+// A switch gates both the ETag request rule and the matching translation response.
+function addLyrics(header, body) {
+  header.push(
+    "#!arg switch 启用歌词翻译 = false",
+    "#!arg select 歌词显示 = alternatives | inline",
+    "#!arguments=优先查询人工译文:true",
+    "#!arg select 机器翻译单批超时（毫秒） = 4000 | 2500 | 6000"
+  );
+  const track = "^https:\\/\\/(?:[\\w-]+-)?spclient(?:\\.wg)?\\.spotify\\.com(?::443)?\\/color-lyrics\\/v2\\/track\\/[A-Za-z0-9]{22}(?:[/?]|$)";
+  const gate = "{{{启用歌词翻译}}} " + track + " url ";
+  const script = "https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-lyrics-zh.js";
+  const parameters = "#mode={{{歌词显示}}}&preferHuman={{{优先查询人工译文}}}&timeoutMs={{{机器翻译单批超时（毫秒）}}}";
+  body.push("# 歌词翻译",
+    gate + "request-header (\\r\\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\\r\\n]*(\\r\\n) request-header $1",
+    gate + "script-response-body " + script + "?v=" + lyricsVersion + parameters);
+}
 const write = process.argv.includes("--write");
 if (write) fs.mkdirSync("visual", {recursive:true});
 for (const [id,[title,desc]] of Object.entries(meta)) {
@@ -49,13 +64,11 @@ for (const [id,[title,desc]] of Object.entries(meta)) {
     }
     if (pending) assert.match(line,/ url /);
     const suffix = args.length && / url script-.*\.js$/.test(line) ? "#"+args.join("&") : "";
-    // Only version the script URL. QX stores panel parameters in the fragment.
-    const version = id === "spotify-lyrics" && line.endsWith("/scripts/spotify-lyrics-zh.js")
-      ? "?v=" + lyricsVersion : "";
-    body.push(pending+line+version+suffix);
+    body.push(pending+line+suffix);
     pending = "";
   }
   assert.equal(pending,"");
+  if (id === "spotify") addLyrics(header,body);
   const output = header.join("\n")+"\n\n"+body.join("\n").trim()+"\n";
   const target = "visual/"+filename;
   if (write) fs.writeFileSync(target,output);
@@ -77,7 +90,7 @@ function link(text,rew,fil) {
 const doc = [
   "# Quantumult X · 可视化重写",
   "",
-  "6 项重写 · 30 个可调参数 · 2 组配套分流",
+  "5 项重写 · 31 个可调参数 · 2 组配套分流",
   "",
   "使用 Quantumult X 1.10.0 build 991 或更新版本，搭配 [KOP-XIAO 原版解析器](https://raw.githubusercontent.com/KOP-XIAO/QuantumultX/master/Scripts/resource-parser.js)。已用 2026-12-31 09:20 版测试。",
   "",
@@ -85,13 +98,13 @@ const doc = [
   "",
   "用 iPhone Safari 打开本页。导入前请阅读[使用提示](#使用提示)。所有重写均已开启资源解析，配套分流独立管理。",
   "",
-  link("全部导入 · 6 项重写和 2 组分流",rewrites,filters)+" · "+link("仅重写",rewrites,[])+" · "+link("仅分流",[],filters),
+  link("全部导入 · 5 项重写和 2 组分流",rewrites,filters)+" · "+link("仅重写",rewrites,[])+" · "+link("仅分流",[],filters),
   "",
   "| 应用 | 可调项 | 单独导入 | 配套导入 | 原文件 |",
   "| --- | --- | --- | --- | --- |",
 ];
-const summary = {chinamobile:"开屏、底栏、钱包等 13 组",xiaoheihe:"开屏、信息流",spotify:"首页、搜索、推广等 8 组",
-  "spotify-lyrics":"显示方式、人工译文优先、每批超时",weatherkit:"天气增强、空气质量计算标准",duolingo:"批量响应、单独资料响应"};
+const summary = {chinamobile:"开屏、底栏、钱包等 13 组",xiaoheihe:"开屏、信息流",spotify:"8 组过滤设置、歌词翻译及 3 项偏好",
+  weatherkit:"天气增强、空气质量计算标准",duolingo:"批量响应、单独资料响应"};
 for (const line of rewrites) {
   const url = line.split(",")[0];
   const id = url.split("/").pop().split(".")[0];
@@ -106,6 +119,11 @@ doc.push("",
   "",
   "已装可视化版的用户直接更新即可。旧订阅可原样使用，或将重写地址替换为上表的原文件地址，开启资源解析器并更新。不要同时启用两版。原分流不必重装。",
   "",
+  "### Spotify 歌词翻译","",
+  "更新「Spotify 去广告」后，在模块设置中打开「启用歌词翻译」。翻译默认关闭。原独立歌词订阅已下架，切换后请移除旧引用，避免两份规则重复处理。",
+  "",
+  "歌词可以作为备选译文（alternatives）显示，也可以与原文同屏（inline）。可优先查询人工译文。主翻译接口每批超时可选 2.5、4 或 6 秒。开启后可能向网易云、QQ 音乐查询歌曲，并向 Google 发送歌词翻译。",
+  "",
   "## 使用提示","",
   ...readme.split("### 使用提示\n")[1].split("### 更新和排查")[0].trim().split("\n").slice(1),
   "- 天气查询可能向第三方天气服务发送位置。天气标准只影响脚本自行计算的指数。",
@@ -113,7 +131,6 @@ doc.push("",
   "- 先保存面板，再保存资源。设置保存在资源链接的 # 后面。恢复默认值后保存即可清除对应的覆盖值。",
   "- 若只看到通用参数，请确认地址中有 /visual/，解析器和重写都已更新，且该重写已开启资源解析。",
   "- 中国移动若出现启动或登录异常，可关闭「过滤开屏广告」。关闭整份重写请取消勾选，分流和 HTTPS 解密范围请另行检查。",
-  "- 歌词 alternatives 为备选译文，inline 为同屏显示。超时设置只影响主翻译接口。",
   "- 未使用解析器的旧设备可保留[普通版](legacy.md)。切回普通版时换回原地址，关闭对应资源的解析器并更新。",
   "",
   "<details>","<summary>手动配置与维护</summary>","",

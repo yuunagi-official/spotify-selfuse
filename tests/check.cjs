@@ -34,6 +34,11 @@ for (const p of files) {
     }
   }
 }
+// Lyrics is available only in the opt-in visual module.
+const spotifyModule = read("visual/spotify.snippet");
+const lyricsPath = root + "scripts/spotify-lyrics-zh.js";
+assert.equal(spotifyModule.split(lyricsPath + "?v=").length, 2);
+sources.add(lyricsPath);
 for (const file of fs.readdirSync("scripts").filter((p) => p.endsWith(".js"))) {
   const p = "scripts/" + file;
   assert(sources.has(root + p), p);
@@ -270,6 +275,9 @@ test().catch((e) => {
 const visualLinks = [...read("README.md").matchAll(/add-resource\?remote-resource=([^\s)]+)/g)]
   .map(m => JSON.parse(decodeURIComponent(m[1])));
 assert.equal(visualLinks.length, links.length);
+assert.equal(visualLinks[0].rewrite_remote.length, 5);
+assert.equal(visualLinks[0].rewrite_remote.filter(x => x.includes("/visual/spotify.snippet,")).length, 1);
+assert.doesNotMatch(JSON.stringify([links,visualLinks]),/spotify-lyrics\.snippet/);
 for (const [i, obj] of links.entries()) {
   const expected = { ...obj };
   if (obj.rewrite_remote) {
