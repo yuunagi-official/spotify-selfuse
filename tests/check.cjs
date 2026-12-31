@@ -4,7 +4,7 @@ const fs = require("node:fs"),
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r/g, "");
 const root =
   "https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/";
-const md = read("README.md");
+const md = read("legacy.md");
 const files = fs.readdirSync(".").filter((p) => p.endsWith(".snippet"));
 const filters = fs
   .readdirSync("filters")
@@ -267,7 +267,7 @@ test().catch((e) => {
   process.exitCode = 1;
 });
 
-const visualLinks = [...read("visual/README.md").matchAll(/add-resource\?remote-resource=([^\s)]+)/g)]
+const visualLinks = [...read("README.md").matchAll(/add-resource\?remote-resource=([^\s)]+)/g)]
   .map(m => JSON.parse(decodeURIComponent(m[1])));
 assert.equal(visualLinks.length, links.length);
 for (const [i, obj] of links.entries()) {

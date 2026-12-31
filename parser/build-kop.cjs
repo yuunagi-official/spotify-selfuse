@@ -1,5 +1,10 @@
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
+const { createHash } = require("node:crypto");
+// Hash canonical Git text, independent of the working tree's CRLF setting.
+const lyricsVersion = createHash("sha256")
+  .update(fs.readFileSync("scripts/spotify-lyrics-zh.js","utf8").replace(/\r\n/g,"\n"))
+  .digest("hex").slice(0,12);
 const meta = {
   chinamobile: ["中国移动去广告", "启动或登录异常时，先关闭开屏过滤。底栏开关会同步控制配套页面。"],
   xiaoheihe: ["小黑盒去广告", "分别控制启动广告和社区信息流。"],
@@ -44,7 +49,10 @@ for (const [id,[title,desc]] of Object.entries(meta)) {
     }
     if (pending) assert.match(line,/ url /);
     const suffix = args.length && / url script-.*\.js$/.test(line) ? "#"+args.join("&") : "";
-    body.push(pending+line+suffix);
+    // Only version the script URL. QX stores panel parameters in the fragment.
+    const version = id === "spotify-lyrics" && line.endsWith("/scripts/spotify-lyrics-zh.js")
+      ? "?v=" + lyricsVersion : "";
+    body.push(pending+line+version+suffix);
     pending = "";
   }
   assert.equal(pending,"");
@@ -54,7 +62,7 @@ for (const [id,[title,desc]] of Object.entries(meta)) {
   else assert.equal(fs.readFileSync(target,"utf8").replace(/\r/g,""),output,target);
 }
 
-const readme = fs.readFileSync("README.md","utf8").replace(/\r/g,"");
+const readme = fs.readFileSync("legacy.md","utf8").replace(/\r/g,"");
 const prefix = "https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/";
 const remote = name => readme.split("["+name+"_remote]\n")[1].split("\n"+String.fromCharCode(96).repeat(3))[0].trim().split("\n");
 const rewrites = remote("rewrite").map(line=>line.replace(prefix,prefix+"visual/")
@@ -69,11 +77,13 @@ function link(text,rew,fil) {
 const doc = [
   "# Quantumult X · 可视化重写",
   "",
-  "适用于 Quantumult X 1.10.0 build 991 及以上，搭配 [KOP-XIAO 原版解析器](https://raw.githubusercontent.com/KOP-XIAO/QuantumultX/master/Scripts/resource-parser.js)。已用 2026-12-31 09:20 版测试。无需安装仓库的自定义解析器。",
+  "6 项重写 · 30 个可调参数 · 2 组配套分流",
   "",
-  "**已装普通版**　编辑已有重写，把链接换成下表对应的原文件地址，开启「资源解析器」并保存。更新一次，重新编辑链接，点「可视化」→「模块设置」。同一应用的两版不要同时启用。原分流无需重装。",
+  "使用 Quantumult X 1.10.0 build 991 或更新版本，搭配 [KOP-XIAO 原版解析器](https://raw.githubusercontent.com/KOP-XIAO/QuantumultX/master/Scripts/resource-parser.js)。已用 2026-12-31 09:20 版测试。",
   "",
-  "**首次安装**　请先阅读[脚本来源、证书与隐私说明](../README.md#使用提示)。用 Safari 打开此页，按需导入。",
+  "## 快速导入",
+  "",
+  "用 iPhone Safari 打开本页。导入前请阅读[使用提示](#使用提示)。所有重写均已开启资源解析，配套分流独立管理。",
   "",
   link("全部导入 · 6 项重写和 2 组分流",rewrites,filters)+" · "+link("仅重写",rewrites,[])+" · "+link("仅分流",[],filters),
   "",
@@ -91,21 +101,36 @@ for (const line of rewrites) {
     paired.length?link("一起装",[line],paired)+" · "+link("分流",[],paired):"—","[地址]("+url+")"].join(" | ")+" |");
 }
 doc.push("",
-  "## 使用提示","",
-  "- 点两次保存，先保存面板，再保存资源。设置保存在资源链接的 # 后面。恢复默认值后保存即可清除对应的覆盖值。",
-  "- 若只看到通用参数，请确认地址中有 /visual/，解析器和重写都已更新，且该重写已开启资源解析。首次使用或脚本未更新时请刷新脚本缓存。",
-  "- 中国移动若出现启动或登录异常，可关闭「过滤开屏广告」。天气标准仅影响脚本计算的指数。关闭整份重写请取消勾选，分流和 HTTPS 解密范围请另行检查。",
-  "- 歌词 alternatives 为备选译文，inline 为同屏显示。优先人工译文会向第三方查询歌曲，机器翻译使用 Google。超时设置只影响主翻译接口。",
-  "- 退回普通版时换回[原地址](../README.md)，关闭对应资源解析器并更新。原自定义解析器的参数需要在新版面板重新选择。",
+  "## 调整参数","",
+  "首次导入后先成功更新一次。进入「重写 → 引用资源」，编辑链接，点「可视化 → 模块设置」。",
   "",
-  "## 维护与验证","",
+  "已装可视化版的用户直接更新即可。旧订阅可原样使用，或将重写地址替换为上表的原文件地址，开启资源解析器并更新。不要同时启用两版。原分流不必重装。",
+  "",
+  "## 使用提示","",
+  ...readme.split("### 使用提示\n")[1].split("### 更新和排查")[0].trim().split("\n").slice(1),
+  "- 天气查询可能向第三方天气服务发送位置。天气标准只影响脚本自行计算的指数。",
+  "- Spotify 歌词脚本地址会随脚本内容更新。无需修改订阅地址，也无需清除其他脚本缓存。",
+  "- 先保存面板，再保存资源。设置保存在资源链接的 # 后面。恢复默认值后保存即可清除对应的覆盖值。",
+  "- 若只看到通用参数，请确认地址中有 /visual/，解析器和重写都已更新，且该重写已开启资源解析。",
+  "- 中国移动若出现启动或登录异常，可关闭「过滤开屏广告」。关闭整份重写请取消勾选，分流和 HTTPS 解密范围请另行检查。",
+  "- 歌词 alternatives 为备选译文，inline 为同屏显示。超时设置只影响主翻译接口。",
+  "- 未使用解析器的旧设备可保留[普通版](legacy.md)。切回普通版时换回原地址，关闭对应资源的解析器并更新。",
+  "",
+  "<details>","<summary>手动配置与维护</summary>","",
+  "    [rewrite_remote]", ...rewrites.map(l=>"    "+l), "",
+  "    [filter_remote]", ...filters.map(l=>"    "+l), "",
   "仓库根目录的普通版是规则来源。修改后运行以下命令生成并测试可视化版，请提供可信的原版解析器文件。",
   "",
   "    node parser/build-kop.cjs --write",
   "    node parser/build-kop.cjs",
   "    node tests/kop.cjs /path/to/resource-parser.js",
   "    node tests/check.cjs",
-  "    node tests/lyrics-options.cjs","");
+  "    node tests/lyrics-options.cjs","","</details>","");
 const page = doc.join("\n");
-if (write) fs.writeFileSync("visual/README.md",page);
-else assert.equal(fs.readFileSync("visual/README.md","utf8").replace(/\r/g,""),page);
+for (const [target, data] of [
+  ["README.md",page],
+  ["visual/README.md",page.replace("(legacy.md)","(../legacy.md)")],
+]) {
+  if (write) fs.writeFileSync(target,data);
+  else assert.equal(fs.readFileSync(target,"utf8").replace(/\r/g,""),data,target);
+}

@@ -4,6 +4,8 @@ const {readFileSync} = require("node:fs");
 const vm = require("node:vm");
 const read = p => readFileSync(p, "utf8").replace(/\r/g, "");
 const parser = new vm.Script(read(process.argv[2]), {filename:"resource-parser.js"});
+const version = require("node:crypto").createHash("sha256")
+  .update(read("scripts/spotify-lyrics-zh.js")).digest("hex").slice(0,12);
 const base = "https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/visual/";
 const counts = {chinamobile:13, xiaoheihe:2, spotify:8, "spotify-lyrics":3, duolingo:2, weatherkit:2};
 const lines = s => s.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("#"));
@@ -41,7 +43,7 @@ for (const build of [991,992]) {
     assert.equal(api.uiToHash(defaults),"");
     const rules = lines(content).filter(l=>!l.startsWith("hostname"));
     const original = lines(read(file));
-    const clean = rows => rows.filter(l=>!l.startsWith("hostname")).map(l=>l.replace(/\.js#.*$/,".js"));
+    const clean = rows => rows.filter(l=>!l.startsWith("hostname")).map(l=>l.replace(".js?v="+version+"#", ".js#").replace(/\.js#.*$/,".js"));
     function check(values) {
       const hash = api.uiToHash(values);
       assert.doesNotMatch(hash,/[ ,\r\n]/);
@@ -61,6 +63,14 @@ for (const build of [991,992]) {
       });
       const actual = output.filter(l=>!l.startsWith("hostname"));
       assert.deepEqual(actual,expected,id+" "+hash);
+      if (id === "spotify-lyrics") {
+        const url = new URL(actual.find(l=>l.includes(" url script-response-body ")).split(" ").pop());
+        assert.equal(url.search, "?v="+version);
+        const args = new URLSearchParams(url.hash.slice(1));
+        assert.equal(args.get("mode"),config["歌词显示"]);
+        assert.equal(args.get("preferHuman"),String(config["优先查询人工译文"]));
+        assert.equal(args.get("timeoutMs"),config["机器翻译单批超时（毫秒）"]);
+      }
       assert.deepEqual(clean(actual).map(l=>l.replace(" -url "," url ")),clean(original));
       assert.doesNotMatch(result.content,/\{\{\{/);
       variants++;
