@@ -36,7 +36,7 @@ Spotify、小黑盒和中国移动没有配套分流。多邻国拦截广告并�
 - 独立歌词订阅已下架，请删除旧引用。歌词翻译现已整合到[可视化版 Spotify 去广告](README.md)，普通版只保留去广告。其他订阅地址不变。
 - Spotify 的广告配置请求返回空 JSON，广告下发接口返回空 pod。脚本日志里的 changed 表示改动的区块或字段数量。没有改动时不打印成功日志。命中规则不代表已移除广告。
 - 天气脚本沿用 iRingo 3.3.2，天气查询可能向第三方天气服务发送位置。
-- 中国移动参考 [Rule-Hub](https://github.com/your98k/Rule-Hub/blob/main/Stash/ChinaMobile.stoverride) 的开屏处理，仅在已有的 client.app.coc.10086.cn 上对 startInit 和旧版 getAdverList 返回空对象。启动配置也可能受影响，若登录或首页异常，请先停用中国移动重写再重开应用。未引入签到及 Cookie 采集。
+- 中国移动参考 [Rule-Hub](https://github.com/your98k/Rule-Hub/blob/main/Stash/ChinaMobile.stoverride) 的开屏处理，仅在已有的 client.app.coc.10086.cn 上对 startInit 返回 HTTP 404 空响应，旧版 getAdverList 仍返回空对象。启动配置也可能受影响，若登录或首页异常，请先停用中国移动重写再重开应用。未引入签到及 Cookie 采集。
 - 中国移动使用两个外部脚本，内容会随上游更新。墨鱼脚本的浏览器预览可能返回网页，请用 QX 检查缓存。若不接受这些依赖，请按应用单独导入其他项目。
 - 本地验证需要 Node.js 18 或更新版本。在仓库根目录运行 `node tests/check.cjs`，检查导入链接、分流、脚本及模拟响应。测试不访问真实账户。
 

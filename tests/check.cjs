@@ -127,7 +127,7 @@ const startInitPath = "/biz-orange/DN/init/startInit";
         .map(({ p, action }) => ({ p, action }));
       assert.deepEqual(
         matched,
-        [{ p: "chinamobile.snippet", action: "reject-dict" }],
+        [{ p: "chinamobile.snippet", action: "reject" }],
         url,
       );
     }
