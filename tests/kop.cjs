@@ -7,7 +7,7 @@ const parser = new vm.Script(read(process.argv[2]), {filename:"resource-parser.j
 const version = require("node:crypto").createHash("sha256")
   .update(read("scripts/spotify-lyrics-zh.js")).digest("hex").slice(0,12);
 const base = "https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/visual/";
-const counts = {chinamobile:13, xiaoheihe:2, spotify:12, duolingo:2, weatherkit:2};
+const counts = {chinamobile:13, xiaoheihe:2, spotify:12, duolingo:2};
 const lines = s => s.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("#"));
 function run(resource, build) {
   const answers = [];
@@ -116,5 +116,5 @@ for (const build of [991,992]) {
       check({...off,[gate]:true});
     }
   }
-  console.log("QX",build,"verified 31 controls across 5 rewrites,",variants,"cases");
+  console.log("QX",build,"verified",Object.values(counts).reduce((a,b)=>a+b),"controls across",Object.keys(counts).length,"rewrites,",variants,"cases");
 }

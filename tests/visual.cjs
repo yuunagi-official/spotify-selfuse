@@ -104,7 +104,7 @@ function save(panel, values, file) {
   return hash;
 }
 
-const annotatedFiles = ["chinamobile.snippet", "spotify.snippet", "weatherkit.snippet", "xiaoheihe.snippet"];
+const annotatedFiles = ["chinamobile.snippet", "spotify.snippet", "xiaoheihe.snippet"];
 const files = [...annotatedFiles, "duolingo.snippet"];
 const passthrough = "other=keep%2fraw+data&extra=%E4%B8%AD";
 let switchCount = 0;
@@ -159,7 +159,6 @@ console.log(`Visual QX parser checked ${files.length} rewrites and ${switchCount
 
 for (const [file, values, fragment, count] of [
   ["duolingo.snippet", {batch:false,profile:false}, "batch=0&profile=0", 1],
-  ["weatherkit.snippet", {aqi:"WAQI_InstantCast_CN"}, "aqi=WAQI_InstantCast_CN", 5],
 ]) {
   const content = readFileSync(join(repository,file),"utf8");
   const resource = {link:root+file, type:"rewrite", content, tag:file, info:""};
@@ -186,15 +185,6 @@ for (const batch of [true,false]) {
     vm.runInNewContext(readFileSync(join(repository,"scripts/duolingo-max.js"),"utf8"),{
       $environment:{variables:{[key]:disabled}},$response:{body},$done:x=>answer=x});
     assert.equal(!!answer.body, batch !== (key==="batch"));
-  }
-}
-for (const side of ["request","response"]) {
-  const src = readFileSync(join(repository,"scripts/iringo-weatherkit-"+side+".js"),"utf8");
-  for (const aqi of ["WAQI_InstantCast_CN","WAQI_InstantCast_US","bogus"]) {
-    const sandbox = {$request:{url:"https://weatherkit.apple.com/api/v1/availability/test"},
-      $environment:{variables:{aqi}},$response:{statusCode:200,body:"{}"},$done:()=>{},URL,TextEncoder,TextDecoder};
-    vm.runInNewContext(src,sandbox,{timeout:2000});
-    assert.equal(sandbox.$argument?.AirQuality?.Calculate?.Algorithm, aqi==="bogus" ? undefined : aqi);
   }
 }
 console.log("Script settings and URL fragments checked");

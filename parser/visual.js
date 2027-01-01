@@ -30,7 +30,6 @@ $parser.hashSchema = function () {
     if (item.key === "cmsplash") item.description = "同时拦截启动配置。若登录或首页异常，先关闭此项。";
     if (item.key === "preferHuman") item.description = "开启后向网易云或 QQ 音乐查找译文。机器翻译使用 Google。";
     if (item.key === "timeoutMs") item.description = "仅影响 Google 主接口，整次翻译仍受总时限约束。";
-    if (item.key === "aqi") item.description = "仅影响脚本自行计算的空气质量指数，部分来源使用固定标准。";
     group.items.push(item);
   });
   if (group.items.length) sections.push(group);

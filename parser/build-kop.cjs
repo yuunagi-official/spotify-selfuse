@@ -9,7 +9,6 @@ const meta = {
   chinamobile: ["中国移动去广告", "启动或登录异常时，先关闭开屏过滤。底栏开关会同步控制配套页面。"],
   xiaoheihe: ["小黑盒去广告", "分别控制启动广告和社区信息流。"],
   spotify: ["Spotify 去广告", "歌词翻译可单独开启。alternatives 使用备选译文，inline 同屏显示双语。"],
-  weatherkit: ["iOS 天气全功能", "天气请求与响应联动。EU、CN、US 对应欧洲、中国、美国标准，仅影响脚本自行计算的指数。"],
   duolingo: ["多邻国", "可分别处理批量响应和单独的用户资料响应。"],
 };
 // A switch gates both the ETag request rule and the matching translation response.
@@ -30,6 +29,7 @@ function addLyrics(header, body) {
 }
 const write = process.argv.includes("--write");
 if (write) fs.mkdirSync("visual", {recursive:true});
+let controlCount = 0;
 for (const [id,[title,desc]] of Object.entries(meta)) {
   const filename = id + ".snippet";
   const lines = fs.readFileSync(filename,"utf8").replace(/\r/g,"").split("\n");
@@ -43,7 +43,7 @@ for (const [id,[title,desc]] of Object.entries(meta)) {
       const label = ({
         cmnav:"精简底部导航", cmhometop:"净化首页顶部", cmmypage:"净化我的页面",
         cmhomefeed:"精简首页推荐", cmpulldown:"过滤首页下拉广告", cmadslot:"过滤移动云广告位",
-        spconfig:"处理配置与缓存", spadreports:"拦截广告上报", wkweather:"启用天气增强",
+        spconfig:"处理配置与缓存", spadreports:"拦截广告上报",
       })[key] || "过滤" + raw;
       if (!seen.has(label)) header.push("#!arg switch "+label+" = true");
       seen.add(label);
@@ -69,6 +69,7 @@ for (const [id,[title,desc]] of Object.entries(meta)) {
   }
   assert.equal(pending,"");
   if (id === "spotify") addLyrics(header,body);
+  controlCount += header.filter(line=>/^#!arg(?: |uments=)/.test(line)).length;
   const output = header.join("\n")+"\n\n"+body.join("\n").trim()+"\n";
   const target = "visual/"+filename;
   if (write) fs.writeFileSync(target,output);
@@ -90,7 +91,7 @@ function link(text,rew,fil) {
 const doc = [
   "# Quantumult X · 可视化重写",
   "",
-  "5 项重写 · 31 个可调参数 · 2 组配套分流",
+  `${rewrites.length} 项重写 · ${controlCount} 个可调参数 · ${filters.length} 组配套分流`,
   "",
   "使用 Quantumult X 1.10.0 build 991 或更新版本，搭配 [KOP-XIAO 原版解析器](https://raw.githubusercontent.com/KOP-XIAO/QuantumultX/master/Scripts/resource-parser.js)。已用 2026-12-31 09:20 版测试。",
   "",
@@ -98,13 +99,13 @@ const doc = [
   "",
   "用 iPhone Safari 打开本页。导入前请阅读[使用提示](#使用提示)。所有重写均已开启资源解析，配套分流独立管理。",
   "",
-  link("全部导入 · 5 项重写和 2 组分流",rewrites,filters)+" · "+link("仅重写",rewrites,[])+" · "+link("仅分流",[],filters),
+  link(`全部导入 · ${rewrites.length} 项重写和 ${filters.length} 组分流`,rewrites,filters)+" · "+link("仅重写",rewrites,[])+" · "+link("仅分流",[],filters),
   "",
   "| 应用 | 可调项 | 单独导入 | 配套导入 | 原文件 |",
   "| --- | --- | --- | --- | --- |",
 ];
 const summary = {chinamobile:"开屏、底栏、钱包等 13 组",xiaoheihe:"开屏、信息流",spotify:"8 组过滤设置、歌词翻译及 3 项偏好",
-  weatherkit:"天气增强、空气质量计算标准",duolingo:"批量响应、单独资料响应"};
+  duolingo:"批量响应、单独资料响应"};
 for (const line of rewrites) {
   const url = line.split(",")[0];
   const id = url.split("/").pop().split(".")[0];
@@ -126,7 +127,6 @@ doc.push("",
   "",
   "## 使用提示","",
   ...readme.split("### 使用提示\n")[1].split("### 更新和排查")[0].trim().split("\n").slice(1),
-  "- 天气查询可能向第三方天气服务发送位置。天气标准只影响脚本自行计算的指数。",
   "- Spotify 歌词脚本地址会随脚本内容更新。无需修改订阅地址，也无需清除其他脚本缓存。",
   "- 先保存面板，再保存资源。设置保存在资源链接的 # 后面。恢复默认值后保存即可清除对应的覆盖值。",
   "- 若只看到通用参数，请确认地址中有 /visual/，解析器和重写都已更新，且该重写已开启资源解析。",

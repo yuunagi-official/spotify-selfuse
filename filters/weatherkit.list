@@ -1,4 +1,0 @@
-# 可选的遥测域名拦截。天气数据源选择由重写脚本处理。
-host, weather-analytics-events.apple.com, reject
-host-suffix, tthr.apple.com, reject
-host, tether.edge.apple, reject

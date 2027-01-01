@@ -99,8 +99,6 @@ for (const [url, p] of Object.entries({
   "https://api.duolingo.com:443/2023-05-23/batch": "duolingo",
   "https://ios-api-2.duolingo.cn/2023-05-23/users/42?x=1": "duolingo",
   "https://api.xiaoheihe.cn:443/bbs/app/feeds/news/": "xiaoheihe",
-  "https://weatherkit.apple.com/api/v1/weatherAlerts?ids=23.1%2C-14.9":
-    "weatherkit",
 })) {
   assert.deepEqual(match(url), [p + ".snippet"], url);
   assert.deepEqual(match(url.replace(/^(https:\/\/[^/:]+)/, "$1.invalid")), []);
@@ -221,35 +219,6 @@ async function test() {
     {},
   );
   assert.deepEqual(
-    await run(
-      "iringo-weatherkit-response",
-      {},
-      503,
-      "https://weatherkit.apple.com/api/v2/weather/en",
-    ),
-    {},
-  );
-  assert.deepEqual(await run("iringo-weatherkit-request", {}), {});
-  const weather = "https://weatherkit.apple.com/api/";
-  assert.equal(
-    (
-      await run(
-        "iringo-weatherkit-request",
-        {},
-        200,
-        weather + "v1/airQualityScale/zh",
-      )
-    ).path,
-    "/api/v1/airQualityScale/zh",
-  );
-  for (const path of ["v1/availability/zh", "v2/weather/zh"])
-    assert.doesNotThrow(
-      JSON.parse.bind(
-        null,
-        (await run("iringo-weatherkit-response", {}, 200, weather + path)).body,
-      ),
-    );
-  assert.deepEqual(
     await run("spotify-lyrics-zh", {
       lyrics: { language: "zh", lines: [{ words: "测试" }] },
     }),
@@ -275,7 +244,7 @@ test().catch((e) => {
 const visualLinks = [...read("README.md").matchAll(/add-resource\?remote-resource=([^\s)]+)/g)]
   .map(m => JSON.parse(decodeURIComponent(m[1])));
 assert.equal(visualLinks.length, links.length);
-assert.equal(visualLinks[0].rewrite_remote.length, 5);
+assert.equal(visualLinks[0].rewrite_remote.length, files.length);
 assert.equal(visualLinks[0].rewrite_remote.filter(x => x.includes("/visual/spotify.snippet,")).length, 1);
 assert.doesNotMatch(JSON.stringify([links,visualLinks]),/spotify-lyrics\.snippet/);
 for (const [i, obj] of links.entries()) {
