@@ -1,12 +1,18 @@
 #!name=小黑盒去广告
-#!desc=分别控制启动广告和社区信息流。
+#!desc=开屏、推荐与热点信息流、全局广告弹窗。保留签到和通知。
 #!author=yuunagi-official
-#!version=2026.12.31
+#!version=2027.01.01
 #!arg switch 过滤开屏广告 = true
 #!arg switch 过滤信息流广告 = true
+#!arg switch 过滤全局广告弹窗 = true
+#!arg info 过滤信息流广告 = 处理首页推荐和热点，保留分页游标和推荐条数提示。
+#!arg info 过滤全局广告弹窗 = 仅清空全局广告结果，保留签到状态接口。
 
 hostname = api.xiaoheihe.cn
 
 {{{过滤开屏广告}}} ^https:\/\/api\.xiaoheihe\.cn(?::443)?\/account\/get_ads_info_v2\/?(?:[?#]|$) url reject-dict
 
-{{{过滤信息流广告}}} ^https:\/\/api\.xiaoheihe\.cn(?::443)?\/bbs\/app\/feeds\/news\/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/xiaoheihe-feed-ads.js
+{{{过滤信息流广告}}} ^https:\/\/api\.xiaoheihe\.cn(?::443)?\/bbs\/app\/feeds(?:\/news)?\/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/xiaoheihe-feed-ads.js?v=ab2854fcd328
+
+# 全局广告弹窗与签到状态分开，保留签到、通知和推荐条数。
+{{{过滤全局广告弹窗}}} ^https:\/\/api\.xiaoheihe\.cn(?::443)?\/account\/ad\/get_overall_ad_info\/?(?:[?#]|$) url jsonjq-response-body 'if type == "object" and (.result | type) == "object" then .result = {} else . end'

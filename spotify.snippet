@@ -15,7 +15,7 @@ hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com
 #@qx spadreports 广告上报
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service(?:[/?]|$) url reject-200
 #@qx spplaylist 推广歌单
-^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/[^?#]*37i9dQZF1EYkqdzj48dyYq url reject-dict
+^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:[^?#]*?(?:\/|:|%3[Aa]))?37i9dQZF1EYkqdzj48dyYq(?:[/?#:]|%3[Aa]|$) url reject-dict
 
 #@qx spsearch 搜索广告
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/browsita\/v\d+\/browse(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-search-ad.js
@@ -25,3 +25,7 @@ hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify(?::|%3[Aa]|[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-scroll-ad.js
 #@qx spconfig 配置与缓存
 ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes))\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-proto.js
+
+# 发现信息流包含正常推荐，只在可视化版手动开启。
+#@optional spdiscovery 隐藏播放页发现流
+#^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/watch-feed-entrypoints\/v\d+\/discovery-from-seed\/?(?:[?#]|$) url reject-dict

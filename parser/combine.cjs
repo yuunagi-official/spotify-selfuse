@@ -21,7 +21,7 @@ for (const [key, name] of [["schema","hashSchema"],["read","hashToUI"],["write",
   const body = original.slice(begin + 1, stop);
   // Keep the two implementations' local variables in separate scopes.
   helper = helper.replace(new RegExp("^    return .*// fallback:" + key + "$", "m"),
-    () => "    return (function () {" + body + "\n    }).call(this);");
+    () => "    return (function () {" + body + "\n    }).apply(this, arguments);");
 }
 helper = helper.replace(/^  \$done.*\/\/ fallback:main$/m,
   () => "  (function () {\n" + src.slice(end) + "\n  }).call(this);");

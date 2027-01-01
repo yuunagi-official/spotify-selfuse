@@ -1,3 +1,4 @@
+// Generated from parser/feed/ by node parser/build-kop.cjs --write. See SOURCES.md.
 function qxReadBytes() {
   var bb = typeof $response !== "undefined" ? $response.bodyBytes : null;
   if (bb) {
@@ -8,7 +9,7 @@ function qxReadBytes() {
   var body = typeof $response !== "undefined" ? $response.body : null;
   if (body instanceof ArrayBuffer) return new Uint8Array(body);
   if (body instanceof Uint8Array) return body;
-  if (typeof body === "string") {
+  if (typeof body === "string" && body.length <= 1024000) {
     var out = new Uint8Array(body.length);
     for (var i = 0; i < body.length; i++) {
       if (body.charCodeAt(i) > 255) throw new Error("non-binary text");
@@ -28,15 +29,7 @@ function qxSendBytes(bytes) {
   var out = {};
   for (var k in src) {
     if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
-    var lk = String(k).toLowerCase();
-    if (
-      lk === "content-encoding" ||
-      lk === "content-length" ||
-      lk === "transfer-encoding" ||
-      lk === "etag" ||
-      lk === "digest"
-    )
-      continue;
+    if (/^(?:content-encoding|content-length|transfer-encoding|etag|digest|content-md5|last-modified|content-digest|repr-digest)$/i.test(k)) continue;
     out[k] = src[k];
   }
   $done({
@@ -124,39 +117,73 @@ function wrap(no, payload) {
   ]);
 }
 
-// Only operate on the section list at 1 -> 1. Preserve siblings byte for byte.
 function payload(buf, f) {
   return buf.subarray(f.payloadStart, f.payloadEnd);
 }
-function stripAds(buf) {
-  const top = parseFields(buf);
-  const lists = top.filter((f) => f.no === 1 && f.wire === 2);
-  if (lists.length !== 1) return null;
-  const list = payload(buf, lists[0]);
-  const fields = parseFields(list);
-  const kept = fields.filter(
-    (f) => f.no !== 1 || f.wire !== 2 || !isAd(payload(list, f)),
-  );
-  if (kept.length === fields.length) return null;
-  removed = fields.length - kept.length;
-  const replacement = wrap(1, concat(kept.map((f) => f.raw)));
-  return concat(top.map((f) => (f === lists[0] ? replacement : f.raw)));
+
+function option(name, fallback) {
+  const vars = typeof $environment !== "undefined" && $environment && $environment.variables;
+  const value = vars ? vars[name] : undefined;
+  if (value === "true" || value === "1" || value === true) return true;
+  if (value === "false" || value === "0" || value === false) return false;
+  return fallback;
 }
 
-function isAd(section) {
+function isMessage(f) { return f.no === 1 && f.wire === 2; }
+
+// Match a real tracking URL or the known scheme-less event path, never a suffix host.
+function hasTracker(data) {
+  const host = "aet.spotify.com";
+  for (let i = data.indexOf(97); i >= 0; i = data.indexOf(97, i + 1)) {
+    if (data[i + host.length] !== 47) continue;
+    let j = 1;
+    while (j < host.length && data[i + j] === host.charCodeAt(j)) j++;
+    if (j !== host.length) continue;
+    if (i >= 2 && data[i - 1] === 47 && data[i - 2] === 47) return true;
+    if (i && data[i - 1] > 32 && data[i - 1] < 127) continue;
+    if (String.fromCharCode.apply(null, data.subarray(i + j, i + j + 6)) === "/v2/t?") return true;
+  }
+  return false;
+}
+
+// Only open the one known wrapper. Unknown siblings stay byte-for-byte identical.
+function filterList(buf, remove, top = parseFields(buf)) {
+  const wrappers = top.filter(isMessage);
+  if (wrappers.length !== 1) return null;
+  const list = payload(buf, wrappers[0]);
+  const fields = parseFields(list);
+  const kept = fields.filter(f => !isMessage(f) || !remove(payload(list, f)));
+  if (kept.length === fields.length) return null;
+  removed += fields.length - kept.length;
+  const replacement = wrap(1, concat(kept.map(f => f.raw)));
+  return concat(top.map(f => f === wrappers[0] ? replacement : f.raw));
+}
+
+const label = "Spotify scroll: ";
+
+function isAd(section, flat) {
   const fields = parseFields(section);
-  // Never remove a mixed section containing a lyrics card.
-  return (
-    fields.some((f) => f.no === 30 && f.wire === 2) &&
-    !fields.some((f) => f.no === 5 && f.wire === 2)
-  );
+  // A lyrics card can share a section with an ad slot.
+  if (fields.some(f => f.no === 5 && f.wire === 2)) return false;
+  return fields.some(f => f.no === 30 && f.wire === 2 &&
+    (!flat || hasTracker(payload(section, f))));
+}
+
+function stripAds(buf) {
+  const fields = parseFields(buf);
+  if (fields.filter(isMessage).length < 2) return filterList(buf, section => isAd(section, false), fields);
+  // A flat response has repeated cards at the root. Require both slot and tracker.
+  const kept = fields.filter(f => !isMessage(f) || !isAd(payload(buf, f), true));
+  if (kept.length === fields.length) return null;
+  removed += fields.length - kept.length;
+  return concat(kept.map(f => f.raw));
 }
 
 let removed = 0;
 const started = Date.now();
-const label = "Spotify scroll: ";
 try {
-  const status = Number($response.statusCode || $response.status || 200);
+  const rawStatus = $response.statusCode ?? $response.status ?? 200;
+  const status = Number(String(rawStatus).replace(/^HTTP\/[\d.]+\s+(\d{3})(?:\s.*)?$/i, "$1"));
   const bytes = status === 200 ? qxReadBytes() : null;
   if (!bytes || !bytes.length || bytes.length > 1024000) {
     console.log(

@@ -83,7 +83,7 @@
 
   function parseStatusCode(obj, fallback) {
     if (!obj || typeof obj !== "object") return fallback;
-    if (typeof obj.statusCode === "number") return obj.statusCode;
+    if (obj.statusCode != null) return /^\d{3}$/.test(String(obj.statusCode)) ? Number(obj.statusCode) : 0;
     if (typeof obj.status === "number") return obj.status;
     if (typeof obj.status === "string") {
       var m = obj.status.match(/\b(\d{3})\b/);
@@ -242,7 +242,8 @@
       if (pos >= buf.length) throw new Error("truncated varint");
       var b = buf[pos++];
       if (n === 9 && b > 1) throw new Error("invalid varint");
-      if (shift < 53) val += (b & 0x7f) * Math.pow(2, shift);
+      if (shift >= 53 || (shift === 49 && (b & 0x7f) > 15)) throw new Error("unsafe varint");
+      val += (b & 0x7f) * Math.pow(2, shift);
       if ((b & 0x80) === 0) return { value: val, pos: pos };
       shift += 7;
     }
@@ -252,7 +253,9 @@
   function skipVarint(buf, pos) {
     for (var n = 0; n < 10; n++) {
       if (pos >= buf.length) throw new Error("truncated varint");
-      if ((buf[pos++] & 0x80) === 0) return pos;
+      var b = buf[pos++];
+      if (n === 9 && b > 1) throw new Error("invalid varint");
+      if ((b & 0x80) === 0) return pos;
     }
     throw new Error("varint overflow");
   }
@@ -301,7 +304,7 @@
       pos = tag.pos;
       var wireType = tag.value % 8;
       var fieldNo = Math.floor(tag.value / 8);
-      if (fieldNo <= 0) throw new Error("invalid field number 0");
+      if (fieldNo <= 0 || fieldNo > 0x1fffffff || fields.length >= 32768) throw new Error("invalid or excessive fields");
       var valueStart = pos;
       var valueEnd = pos;
       if (wireType === 0) {
@@ -393,12 +396,12 @@
 
   function isChineseLanguageTag(lang) {
     if (!lang) return false;
-    return /^(?:z\d+|zh(?:[-_][a-z0-9]+)?|cmn|yue)$/i.test(String(lang).trim());
+    return /^(?:z\d+|zh(?:[-_][a-z0-9]+)*|cmn|yue)$/i.test(String(lang).trim());
   }
 
   function isSimplifiedChineseAltTag(lang) {
     if (!lang) return false;
-    return /^zh[-_](?:cn|hans|sg)$/i.test(String(lang).trim());
+    return /^zh(?:[-_](?:cn|sg|hans(?:[-_](?:cn|sg))?))?$/i.test(String(lang).trim());
   }
 
   function isChineseLyrics(language, wordsList) {
@@ -469,7 +472,7 @@
       var store = JSON.parse(raw);
       if (!store || typeof store !== "object" || !Array.isArray(store.order) || !store.items) return null;
       var hit = store.items[cacheId];
-      if (!Array.isArray(hit)) return null;
+      if (!Array.isArray(hit) || !hit.every(function (line) { return typeof line === "string"; })) return null;
       return hit;
     } catch (e) {
       return null;
@@ -1271,11 +1274,22 @@
   function machineTranslateUnique(uniqueLines) {
     if (!uniqueLines || uniqueLines.length === 0) return Promise.resolve(Object.create(null));
     var batches = chunkLines(uniqueLines);
-    return Promise.all(batches.map(translateBatch)).then(function (results) {
+    // Keep long replies from creating a burst of parallel lookups.
+    var results = [], next = 0;
+    function worker() {
+      if (next >= batches.length || finished || Date.now() >= deadline) return Promise.resolve();
+      var index = next++;
+      return translateBatch(batches[index]).then(function (lines) {
+        results[index] = lines;
+      }, function () {
+        results[index] = [];
+      }).then(worker);
+    }
+    return Promise.all([worker(), worker()]).then(function () {
       var transMap = Object.create(null);
       for (var bi = 0; bi < batches.length; bi++) {
         var srcBatch = batches[bi];
-        var dstBatch = results[bi];
+        var dstBatch = results[bi] || [];
         for (var li = 0; li < srcBatch.length; li++) {
           transMap[srcBatch[li]] = (dstBatch && typeof dstBatch[li] === "string") ? dstBatch[li] : "";
         }
@@ -1293,7 +1307,12 @@
     var sig = computeLinesSig(wordsList);
     var cacheId = trackId ? ([trackId, CONFIG.mode, CONFIG.preferHuman, CONFIG.altLangCode, sig].join(":")) : "";
     var cached = readCache(cacheId);
-    if (cached && cached.length === spotLines.length) {
+    function complete(lines) {
+      return lines && lines.length === wordsList.length && wordsList.every(function (word, index) {
+        return !isTranslatableLine(word) || (typeof lines[index] === "string" && lines[index].trim());
+      });
+    }
+    if (complete(cached)) {
       log("cache hit");
       return Promise.resolve(cached);
     }
@@ -1336,14 +1355,13 @@
               merged.push(gapMap[origW] || "");
             }
           }
-          writeCache(cacheId, merged);
+          if (complete(merged)) writeCache(cacheId, merged);
           return merged;
         }).catch(function () {
           var partial = [];
           for (var pi = 0; pi < human.lines.length; pi++) {
             partial.push(human.lines[pi] !== null ? human.lines[pi] : "");
           }
-          writeCache(cacheId, partial);
           return partial;
         });
       }
@@ -1376,7 +1394,7 @@
         }
         if (!hasValid) return null;
         log("full MT fallback translated " + unique.length + " unique lines");
-        writeCache(cacheId, aligned);
+        if (complete(aligned)) writeCache(cacheId, aligned);
         return aligned;
       });
     });
@@ -1387,6 +1405,17 @@
       if (lines[i] && String(lines[i]).trim()) return true;
     }
     return false;
+  }
+
+  function usableChinese(alt, count) {
+    return alt && isSimplifiedChineseAltTag(alt.language) && Array.isArray(alt.lines) &&
+      alt.lines.length === count && alt.lines.every(function (line) { return typeof line === "string"; }) &&
+      hasNonEmptyLines(alt.lines);
+  }
+
+  function inlineNeeded(original, translated) {
+    return typeof original === "string" && original && translated &&
+      original.trim() !== translated && !original.endsWith("\n" + translated);
   }
 
   function processProtobuf(rawBytes, trackId) {
@@ -1424,33 +1453,14 @@
       return Promise.resolve(null);
     }
 
-    if (CONFIG.mode === "alternatives") {
-      for (var ea = 0; ea < existingAlts.length; ea++) {
-        var altObj = existingAlts[ea].alt;
-        if (isSimplifiedChineseAltTag(altObj.language) && altObj.lines.length === wordsList.length && hasNonEmptyLines(altObj.lines)) {
-          if (existingAlts.length === 1) {
-            log("already has official zh-Hans alternative");
-            return Promise.resolve(null);
-          }
-          var promotedLyricsChunks = [];
-          for (var p = 0; p < lyricsFields.length; p++) {
-            if (lyricsFields[p].fieldNo === 9) continue;
-            promotedLyricsChunks.push(lyricsFields[p].raw);
-          }
-          promotedLyricsChunks.push(existingAlts[ea].raw);
-          var promotedTopChunks = [];
-          for (var pt = 0; pt < topFields.length; pt++) {
-            if (pt === lyricsFieldIndex) promotedTopChunks.push(encodeLengthDelimited(1, concatBytes(promotedLyricsChunks)));
-            else promotedTopChunks.push(topFields[pt].raw);
-          }
-          return Promise.resolve(concatBytes(promotedTopChunks));
-        }
-      }
-    }
-
-    return translateLyricsLines(spotLines, trackId).then(function (translatedLines) {
-      if (!translatedLines || translatedLines.length !== wordsList.length) return null;
-
+    var local = existingAlts.find(function (entry) { return usableChinese(entry.alt, wordsList.length); });
+    if (local && CONFIG.mode === "alternatives" && local === existingAlts[0]) return Promise.resolve(null);
+    var source = local ? Promise.resolve(local.alt.lines) : translateLyricsLines(spotLines, trackId);
+    return source.then(function (translatedLines) {
+      if (!translatedLines || translatedLines.length !== wordsList.length || !hasNonEmptyLines(translatedLines)) return null;
+      if (CONFIG.mode === "inline" && !wordsList.some(function (w, i) {
+        return inlineNeeded(w, translatedLines[i]);
+      })) return null;
       var newLyricsChunks = [];
       if (CONFIG.mode === "inline") {
         var inlineMap = Object.create(null);
@@ -1468,7 +1478,7 @@
             var origWord = wordsList[lineCursor];
             var transWord = translatedLines[lineCursor];
             lineCursor++;
-            if (transWord && origWord && transWord !== origWord.trim()) {
+            if (inlineNeeded(origWord, transWord)) {
               newLyricsChunks.push(encodeLengthDelimited(2, rewriteLyricsLineInline(f.value, origWord + "\n" + transWord)));
             } else {
               newLyricsChunks.push(f.raw);
@@ -1476,7 +1486,7 @@
           } else if (f.fieldNo === 17 && f.wireType === 2) {
             var pw = parseLyricsLine(f.value).words;
             var ptWord = inlineMap[String(pw || "").trim()];
-            if (ptWord && pw && ptWord !== pw.trim()) {
+            if (inlineNeeded(pw, ptWord)) {
               newLyricsChunks.push(encodeLengthDelimited(17, rewriteLyricsLineInline(f.value, pw + "\n" + ptWord)));
             } else {
               newLyricsChunks.push(f.raw);
@@ -1486,11 +1496,15 @@
           }
         }
       } else {
+        // Put the preferred language first. Preserve other locales and unknown fields.
         for (var r = 0; r < lyricsFields.length; r++) {
-          if (lyricsFields[r].fieldNo === 9) continue;
+          if (lyricsFields[r].fieldNo === 9 && lyricsFields[r].wireType === 2) continue;
           newLyricsChunks.push(lyricsFields[r].raw);
         }
-        newLyricsChunks.push(encodeLengthDelimited(9, encodeAlternative(CONFIG.altLangCode, translatedLines)));
+        newLyricsChunks.push(local ? local.raw : encodeLengthDelimited(9, encodeAlternative(CONFIG.altLangCode, translatedLines)));
+        existingAlts.forEach(function (entry) {
+          if (entry !== local && (local || !isSimplifiedChineseAltTag(entry.alt.language))) newLyricsChunks.push(entry.raw);
+        });
       }
 
       var newLyricsBytes = concatBytes(newLyricsChunks);
@@ -1527,21 +1541,15 @@
       return Promise.resolve(null);
     }
 
-    if (CONFIG.mode === "alternatives" && Array.isArray(obj.lyrics.alternatives)) {
-      for (var ea = 0; ea < obj.lyrics.alternatives.length; ea++) {
-        var alt = obj.lyrics.alternatives[ea];
-        if (alt && isSimplifiedChineseAltTag(alt.language) && Array.isArray(alt.lines) && alt.lines.length === wordsList.length && hasNonEmptyLines(alt.lines)) {
-          if (obj.lyrics.alternatives.length === 1) return Promise.resolve(null);
-          obj.lyrics.alternatives = [alt];
-          return Promise.resolve(JSON.stringify(obj));
-        }
-      }
-    }
-
-    return translateLyricsLines(spotLines, trackId).then(function (translatedLines) {
-      if (!translatedLines || translatedLines.length !== wordsList.length) return null;
+    var alts = Array.isArray(obj.lyrics.alternatives) ? obj.lyrics.alternatives : [];
+    var local = alts.find(function (alt) { return usableChinese(alt, wordsList.length); });
+    if (local && CONFIG.mode === "alternatives" && local === alts[0]) return Promise.resolve(null);
+    var source = local ? Promise.resolve(local.lines) : translateLyricsLines(spotLines, trackId);
+    return source.then(function (translatedLines) {
+      if (!translatedLines || translatedLines.length !== wordsList.length || !hasNonEmptyLines(translatedLines)) return null;
 
       if (CONFIG.mode === "inline") {
+        if (!wordsList.some(function (w, i) { return inlineNeeded(w, translatedLines[i]); })) return null;
         var inlineMap = Object.create(null);
         for (var m = 0; m < wordsList.length; m++) {
           var ow = String(wordsList[m] || "").trim();
@@ -1552,7 +1560,7 @@
         }
         for (var k = 0; k < obj.lyrics.lines.length; k++) {
           var lineObj = obj.lyrics.lines[k];
-          if (lineObj && lineObj.words && translatedLines[k] && translatedLines[k] !== lineObj.words.trim()) {
+          if (lineObj && inlineNeeded(lineObj.words, translatedLines[k])) {
             lineObj.words = lineObj.words + "\n" + translatedLines[k];
             if (Array.isArray(lineObj.syllables)) lineObj.syllables = [];
           }
@@ -1560,18 +1568,18 @@
         if (Array.isArray(obj.lyrics.previewLines)) {
           for (var p = 0; p < obj.lyrics.previewLines.length; p++) {
             var pl = obj.lyrics.previewLines[p];
-            var pt = pl && pl.words ? inlineMap[pl.words.trim()] : "";
-            if (pl && pl.words && pt && pt !== pl.words.trim()) {
+            var pt = pl && typeof pl.words === "string" ? inlineMap[pl.words.trim()] : "";
+            if (pl && inlineNeeded(pl.words, pt)) {
               pl.words = pl.words + "\n" + pt;
               if (Array.isArray(pl.syllables)) pl.syllables = [];
             }
           }
         }
       } else {
-        obj.lyrics.alternatives = [{
-          language: CONFIG.altLangCode,
-          lines: translatedLines
-        }];
+        obj.lyrics.alternatives = [local || { language: CONFIG.altLangCode, lines: translatedLines }]
+          .concat(alts.filter(function (alt) {
+            return alt !== local && (local || !alt || !isSimplifiedChineseAltTag(alt.language));
+          }));
       }
 
       log("json translated " + wordsList.length + " lines (lang=" + (language || "unknown") + ")");
@@ -1591,50 +1599,22 @@
     var trackId = extractTrackId(reqUrl);
     var contentType = getHeader($response && $response.headers, "content-type").split(";")[0].trim().toLowerCase();
     var bodyStr = ($response && typeof $response.body === "string") ? $response.body : "";
-    var isJson = (contentType === "application/json" || contentType === "text/json") ||
-      (!contentType && bodyStr && bodyStr.trim().charAt(0) === "{");
-
-    if (isJson) {
-      if (!bodyStr) {
-        finish({});
-        return;
-      }
+    var rawBytes = readResponseBytes();
+    if (bodyStr.length > 1024000 || (rawBytes && rawBytes.length > 1024000)) return finish({});
+    var isJson = /^(?:application|text)\/(?:[\w.+-]+\+)?json$/.test(contentType);
+    if (rawBytes && !bodyStr && (isJson || (rawBytes[0] === 0x7b && contentType.indexOf("proto") === -1))) {
+      bodyStr = utf8Decode(rawBytes);
+    }
+    if (isJson || (bodyStr && bodyStr.trim().charAt(0) === "{" && contentType.indexOf("proto") === -1)) {
       processJson(bodyStr, trackId).then(function (outJson) {
-        if (outJson) finish({ body: outJson });
-        else finish({});
+        finish(outJson ? { body: outJson } : {});
       }).catch(function (err) {
         log("json error: " + (err && err.message ? err.message : err));
         finish({});
       });
       return;
     }
-
-    var rawBytes = readResponseBytes();
-    if (!rawBytes || rawBytes.length === 0) {
-      if (bodyStr && bodyStr.trim().charAt(0) === "{") {
-        processJson(bodyStr, trackId).then(function (outJson) {
-          if (outJson) finish({ body: outJson });
-          else finish({});
-        }).catch(function (err) {
-          log("json fallback error: " + (err && err.message ? err.message : err));
-          finish({});
-        });
-        return;
-      }
-      finish({});
-      return;
-    }
-
-    if (rawBytes[0] === 0x7b && contentType.indexOf("proto") === -1) {
-      var decoded = utf8Decode(rawBytes);
-      if (decoded.trim().charAt(0) === "{") {
-        processJson(decoded, trackId).then(function (outJson) {
-          if (outJson) finish({ body: outJson });
-          else finish({});
-        }).catch(function () { finish({}); });
-        return;
-      }
-    }
+    if (!rawBytes || !rawBytes.length) return finish({});
 
     processProtobuf(rawBytes, trackId).then(function (outBytes) {
       if (outBytes) doneBinary(outBytes);

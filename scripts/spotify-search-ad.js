@@ -1,3 +1,4 @@
+// Generated from parser/feed/ by node parser/build-kop.cjs --write. See SOURCES.md.
 function qxReadBytes() {
   var bb = typeof $response !== "undefined" ? $response.bodyBytes : null;
   if (bb) {
@@ -8,7 +9,7 @@ function qxReadBytes() {
   var body = typeof $response !== "undefined" ? $response.body : null;
   if (body instanceof ArrayBuffer) return new Uint8Array(body);
   if (body instanceof Uint8Array) return body;
-  if (typeof body === "string") {
+  if (typeof body === "string" && body.length <= 1024000) {
     var out = new Uint8Array(body.length);
     for (var i = 0; i < body.length; i++) {
       if (body.charCodeAt(i) > 255) throw new Error("non-binary text");
@@ -28,15 +29,7 @@ function qxSendBytes(bytes) {
   var out = {};
   for (var k in src) {
     if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
-    var lk = String(k).toLowerCase();
-    if (
-      lk === "content-encoding" ||
-      lk === "content-length" ||
-      lk === "transfer-encoding" ||
-      lk === "etag" ||
-      lk === "digest"
-    )
-      continue;
+    if (/^(?:content-encoding|content-length|transfer-encoding|etag|digest|content-md5|last-modified|content-digest|repr-digest)$/i.test(k)) continue;
     out[k] = src[k];
   }
   $done({
@@ -124,8 +117,68 @@ function wrap(no, payload) {
   ]);
 }
 
+function payload(buf, f) {
+  return buf.subarray(f.payloadStart, f.payloadEnd);
+}
+
+function option(name, fallback) {
+  const vars = typeof $environment !== "undefined" && $environment && $environment.variables;
+  const value = vars ? vars[name] : undefined;
+  if (value === "true" || value === "1" || value === true) return true;
+  if (value === "false" || value === "0" || value === false) return false;
+  return fallback;
+}
+
+function isMessage(f) { return f.no === 1 && f.wire === 2; }
+
+// Match a real tracking URL or the known scheme-less event path, never a suffix host.
+function hasTracker(data) {
+  const host = "aet.spotify.com";
+  for (let i = data.indexOf(97); i >= 0; i = data.indexOf(97, i + 1)) {
+    if (data[i + host.length] !== 47) continue;
+    let j = 1;
+    while (j < host.length && data[i + j] === host.charCodeAt(j)) j++;
+    if (j !== host.length) continue;
+    if (i >= 2 && data[i - 1] === 47 && data[i - 2] === 47) return true;
+    if (i && data[i - 1] > 32 && data[i - 1] < 127) continue;
+    if (String.fromCharCode.apply(null, data.subarray(i + j, i + j + 6)) === "/v2/t?") return true;
+  }
+  return false;
+}
+
+// Only open the one known wrapper. Unknown siblings stay byte-for-byte identical.
+function filterList(buf, remove, top = parseFields(buf)) {
+  const wrappers = top.filter(isMessage);
+  if (wrappers.length !== 1) return null;
+  const list = payload(buf, wrappers[0]);
+  const fields = parseFields(list);
+  const kept = fields.filter(f => !isMessage(f) || !remove(payload(list, f)));
+  if (kept.length === fields.length) return null;
+  removed += fields.length - kept.length;
+  const replacement = wrap(1, concat(kept.map(f => f.raw)));
+  return concat(top.map(f => f === wrappers[0] ? replacement : f.raw));
+}
+
+const label = "Spotify search: ";
+
+// New sponsored sections can be much smaller than the old field-6 block.
+function stripAds(buf) {
+  let filtered = null;
+  try {
+    filtered = filterList(buf, section => {
+      if (section.indexOf(97) < 0) return false;
+      // Require a complete section message before discarding it.
+      return parseFields(section).some(f => f.wire === 2 && hasTracker(payload(section, f)));
+    });
+  } catch (_) {
+    // A valid legacy response can have an opaque field 1.
+  }
+  if (!option("legacySearch", true)) return filtered;
+  return legacyBlocks(filtered || buf) || filtered;
+}
+
 // Only descend into payloads that parse as complete messages. Keep opaque bytes.
-function stripAds(buf, depth = 0) {
+function legacyBlocks(buf, depth = 0) {
   const fields = parseFields(buf);
   let changed = false;
   const parts = fields.map((f) => {
@@ -138,7 +191,7 @@ function stripAds(buf, depth = 0) {
     }
     if (depth < 3 && data.length > 12000) {
       try {
-        const inner = stripAds(data, depth + 1);
+        const inner = legacyBlocks(data, depth + 1);
         if (inner) {
           changed = true;
           return wrap(f.no, inner);
@@ -154,9 +207,9 @@ function stripAds(buf, depth = 0) {
 
 let removed = 0;
 const started = Date.now();
-const label = "Spotify search: ";
 try {
-  const status = Number($response.statusCode || $response.status || 200);
+  const rawStatus = $response.statusCode ?? $response.status ?? 200;
+  const status = Number(String(rawStatus).replace(/^HTTP\/[\d.]+\s+(\d{3})(?:\s.*)?$/i, "$1"));
   const bytes = status === 200 ? qxReadBytes() : null;
   if (!bytes || !bytes.length || bytes.length > 1024000) {
     console.log(

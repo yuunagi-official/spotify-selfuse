@@ -7,7 +7,8 @@ const parser = new vm.Script(read(process.argv[2]), {filename:"resource-parser.j
 const version = require("node:crypto").createHash("sha256")
   .update(read("scripts/spotify-lyrics-zh.js")).digest("hex").slice(0,12);
 const base = "https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/visual/";
-const counts = {chinamobile:13, xiaoheihe:2, spotify:12, duolingo:2};
+const counts = {chinamobile:16, xiaoheihe:3, spotify:15, duolingo:2};
+const optIn = new Set(["启用歌词翻译","隐藏首页播客推荐","隐藏播放页发现流","隐藏搜索框热词","隐藏活动提示","隐藏卡券页横幅"]);
 const lines = s => s.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("#"));
 function run(resource, build) {
   const answers = [];
@@ -31,7 +32,7 @@ function settings(api,hash) {
   assert.equal(ui.version,2);
   return Array.from(ui.sections).flatMap(g=>Array.from(g.items)).filter(i=>i.key?.startsWith("arg."));
 }
-for (const build of [991,992]) {
+for (const build of [991,992,993]) {
   let variants = 0;
   for (const [id,count] of Object.entries(counts)) {
     const file = id+".snippet", content = read("visual/"+file);
@@ -40,10 +41,15 @@ for (const build of [991,992]) {
     const items = settings(api,"");
     assert.equal(items.length,count,id);
     const defaults = Object.fromEntries(items.map(i=>[i.key,i.value]));
+    if (read(process.argv[2]).includes("argInfo.has")) {
+      for (const [,label,help] of content.matchAll(/^#!arg info ([^ ]+) = (.+)$/gm)) {
+        assert.ok(items.find(i=>i.label===label)?.description?.includes(help),label);
+      }
+    }
     assert.equal(api.uiToHash(defaults),"");
     const rules = lines(content).filter(l=>!l.startsWith("hostname"));
-    const original = lines(read(file));
-    const clean = rows => rows.filter(l=>!l.startsWith("hostname")).map(l=>l.replace(".js?v="+version+"#", ".js#").replace(/\.js#.*$/,".js"));
+    const original = lines(read(file).replace(/^#\^/gm,"^"));
+    const clean = rows => rows.filter(l=>!l.startsWith("hostname")).map(l=>l.replace(/\.js\?v=[a-f0-9]{12}(?:#.*)?$/,".js"));
     function check(values) {
       const hash = api.uiToHash(values);
       assert.doesNotMatch(hash,/[ ,\r\n]/);
@@ -63,7 +69,21 @@ for (const build of [991,992]) {
       });
       const actual = output.filter(l=>!l.startsWith("hostname"));
       assert.deepEqual(actual,expected,id+" "+hash);
+      for (const row of actual.filter(r=>r.includes(base.replace("visual/", "scripts/")))) {
+        const url = new URL(row.split(" ").pop());
+        const source = read("scripts/"+url.pathname.split("/").pop());
+        const digest = require("node:crypto").createHash("sha256").update(source).digest("hex");
+        assert.equal(url.search,"?v="+digest.slice(0,12));
+      }
+      const argsFor = name => new URLSearchParams(actual.find(l=>l.includes("/"+name+".js?")).split("#").pop());
+      if (id === "duolingo") {
+        const params = argsFor("duolingo-max");
+        assert.equal(params.get("batch"),String(config["处理批量响应"]));
+        assert.equal(params.get("profile"),String(config["处理单独的用户资料响应"]));
+      }
       if (id === "spotify") {
+        assert.equal(argsFor("spotify-home-ad").get("hidePodcasts"),String(config["隐藏首页播客推荐"]));
+        assert.equal(argsFor("spotify-search-ad").get("legacySearch"),String(config["兼容旧版搜索广告"]));
         const lyrics = actual.filter(l=>l.includes("color-lyrics"));
         assert.equal(lyrics.length,2);
         const enabled = config["启用歌词翻译"];
@@ -95,7 +115,7 @@ for (const build of [991,992]) {
     const off = {...defaults};
     for (const item of items) {
       if (item.type==="switch") {
-        assert.equal(item.value,item.label!=="启用歌词翻译");
+        assert.equal(item.value,!optIn.has(item.label));
         off[item.key] = false;
         check({...defaults,[item.key]:!item.value});
       } else {

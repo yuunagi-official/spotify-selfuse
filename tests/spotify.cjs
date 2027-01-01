@@ -55,6 +55,7 @@ function run(
   method = "POST",
   status = 200,
   version = "9.1.76",
+  variables,
 ) {
   let calls = [],
     logs = [];
@@ -63,6 +64,7 @@ function run(
     Uint8Array,
     ArrayBuffer,
     console: { log: (m) => logs.push(m) },
+    $environment: { variables },
     $request: {
       url: base + path,
       method,
@@ -174,4 +176,39 @@ assert(account.data.includes(offline));
 assert(account.data.includes(attr("ads", [16, 0])));
 for (const body of [[10, 255], [0], [], [26, 0]])
   assert.equal(run("proto", body, resolver).data, null);
+const tracker = "https://aet.spotify.com/v2/t?p=demo";
+const sponsored = cat(f(1, "spotify:section:demo"), f(7, tracker));
+const fake = f(7, "https://aet.spotify.com.invalid/v2/t?p=demo");
+const sibling = f(11, tracker);
+const page = cat(list(regular, sponsored, fake, sponsored), sibling);
+const noAds = cat(list(regular, fake), sibling);
+const feed = (view, input, vars, url = "") =>
+  run(view + "-ad", input, url, "GET", "HTTP/1.1 200 OK", "9.2.1", vars).data;
+assert.deepEqual(feed("search", page, {legacySearch:"false"}), noAds);
+assert.equal(feed("search", noAds), null);
+assert.deepEqual(feed("search", list(regular, f(7, "aet.spotify.com/v2/t?p="+"x".repeat(22)))), list(regular));
+assert.equal(feed("search", s, {legacySearch:"false"}), null);
+assert.deepEqual(feed("search", cat(page, s)), cat(noAds, h));
+assert.equal(feed("search", list(f(7, "https://notaet.spotify.com/v2/t?p=x"))), null);
+assert.equal(feed("search", list(f(7, "https://ads.aet.spotify.com/v2/t?p=x"))), null);
+assert.equal(feed("search", list(cat(f(7, tracker), [10,255]))), null);
+const podcasts = card("podcast-recs-new", 20);
+const followed = card("podcasts-followed", 20);
+const home = list(podcasts, followed, regular);
+const hide = {hidePodcasts:"true"};
+assert.deepEqual(feed("home", home, hide, "casita/v1/home/default?a=1"), list(followed, regular));
+assert.equal(feed("home", home, hide, "casita/v1/home/podcasts"), null);
+assert.equal(feed("home", home, {}, "casita/v1/home/default"), null);
+assert.deepEqual(feed("home", list(regular, f(20, tracker))), list(regular));
+const tracked = f(30, tracker);
+const flat = cat(f(1, regular), f(1, tracked), f(1, ad), f(1, cat(tracked, lyrics)), sibling);
+const flatExpected = cat(f(1, regular), f(1, ad), f(1, cat(tracked, lyrics)), sibling);
+assert.deepEqual(feed("scroll", flat), flatExpected);
+assert.equal(feed("scroll", flatExpected), null);
+for (const id of ["37i9dQZF1EYkqdzj48dyYq"]) {
+  assert.deepEqual(matches("playlist/v2/playlist/"+id+"?market=US"), ["reject-dict"]);
+  assert.deepEqual(matches("v1/spotify%3Aplaylist%3A"+id), ["reject-dict"]);
+  assert.deepEqual(matches("playlist/v2/prefix"+id), []);
+  assert.deepEqual(matches("playlist/v2/"+id+"abc"), []);
+}
 console.log("Spotify QX regression tests passed");

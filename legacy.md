@@ -27,15 +27,17 @@ Spotify、小黑盒和中国移动没有配套分流。多邻国拦截广告并�
 
 - 若应用内浏览器没有唤起 QX，用 Safari 打开本页再点，或从下方复制原链接到对应的远程资源。
 - HTTPS 重写需要启用重写和 MitM，并在 iOS 安装、信任自己生成的证书。只启用你信任的脚本。
-- 中国移动整合墨鱼与 Yuheng 的规则，直接引用上游脚本。Yuheng 脚本经过混淆。请停用两个原版，爱购和娱乐可能显示空白，部分活动提醒会被隐藏。
+- 中国移动整合墨鱼与 Yuheng 的规则，直接引用上游脚本。Yuheng 脚本经过混淆，已固定版本。请停用两个原版，爱购和娱乐可能显示空白，部分活动提醒会被隐藏。
 - Spotify 去广告和多邻国脚本会改写本地会员字段，不会改变服务端订阅状态。
 
 ### 更新和排查
 
+- [参考实现与测试范围](SOURCES.md)。普通版只启用默认规则。隐藏播放页发现流、首页播客、热词、活动提示和卡券横幅可在可视化版中单独开启。
+- 小黑盒首页与热点共用脚本。多邻国保留已有 Gold 记录，跳过错误和缓存命中的子响应。
 - 独立歌词订阅已下架，请删除旧引用。歌词翻译现已整合到[可视化版 Spotify 去广告](README.md)，普通版只保留去广告。其他订阅地址不变。
 - Spotify 的广告配置请求返回空 JSON，广告下发接口返回空 pod。脚本日志里的 changed 表示改动的区块或字段数量。没有改动时不打印成功日志。命中规则不代表已移除广告。
 - 中国移动参考 [Rule-Hub](https://github.com/your98k/Rule-Hub/blob/main/Stash/ChinaMobile.stoverride) 的开屏处理，仅在已有的 client.app.coc.10086.cn 上对 startInit 返回 HTTP 404 空响应，旧版 getAdverList 仍返回空对象。启动配置也可能受影响，若登录或首页异常，请先停用中国移动重写再重开应用。未引入签到及 Cookie 采集。
-- 中国移动使用两个外部脚本，内容会随上游更新。墨鱼脚本的浏览器预览可能返回网页，请用 QX 检查缓存。若不接受这些依赖，请按应用单独导入其他项目。
+- 中国移动使用两个外部脚本。墨鱼跟随原站更新，Yuheng 固定到提交 a9cd190。墨鱼脚本的浏览器预览可能返回网页，请用 QX 检查缓存。若不接受这些依赖，请按应用单独导入其他项目。
 - 本地验证需要 Node.js 18 或更新版本。在仓库根目录运行 `node tests/check.cjs`，检查导入链接、分流、脚本及模拟响应。测试不访问真实账户。
 
 <details>
@@ -56,7 +58,7 @@ Spotify、小黑盒和中国移动没有配套分流。多邻国拦截广告并�
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/xiaoheihe-feed-ads.js
 - https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/duolingo-max.js
 - https://ddgksf2013.top/scripts/chinamobile.ads.js
-- https://raw.githubusercontent.com/Yuheng0101/X/main/Scripts/ChinaMobile/NoAds.js
+- https://raw.githubusercontent.com/Yuheng0101/X/a9cd1900b97f7ed9e77114b63bb7b940a2594c05/Scripts/ChinaMobile/NoAds.js
 
 ## Quantumult X 引用
 

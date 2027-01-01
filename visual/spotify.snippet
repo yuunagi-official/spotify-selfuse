@@ -1,36 +1,49 @@
 #!name=Spotify 去广告
-#!desc=歌词翻译可单独开启。alternatives 使用备选译文，inline 同屏显示双语。
+#!desc=发现流、首页播客隐藏和歌词翻译默认关闭。搜索误删时先关旧版兼容。
 #!author=yuunagi-official
-#!version=2026.12.31
+#!version=2027.01.01
 #!arg switch 处理配置与缓存 = true
 #!arg switch 过滤广告与推广 = true
 #!arg switch 过滤应用内推广 = true
 #!arg switch 拦截广告上报 = true
 #!arg switch 过滤推广歌单 = true
 #!arg switch 过滤搜索广告 = true
+#!arguments=兼容旧版搜索广告:true
 #!arg switch 过滤首页广告 = true
+#!arguments=隐藏首页播客推荐:false
 #!arg switch 过滤滚动流广告 = true
+#!arg switch 隐藏播放页发现流 = false
 #!arg switch 启用歌词翻译 = false
 #!arg select 歌词显示 = alternatives | inline
 #!arguments=优先查询人工译文:true
 #!arg select 机器翻译单批超时（毫秒） = 4000 | 2500 | 6000
+#!arg info 过滤推广歌单 = 只匹配路径中的特定 AI DJ 标识。
+#!arg info 隐藏播放页发现流 = 会同时隐藏正常内容推荐。
+#!arg info 过滤搜索广告 = 移除带有广告跟踪链接的板块。关闭后旧版兼容选项也停止生效。
+#!arg info 启用歌词翻译 = 优先使用已有中文译文。缺少译文时可能向外部服务发送歌曲信息和歌词。
+#!arg info 歌词显示 = alternatives 提供备选译文，inline 将原文和译文放在同一行组。
+#!arg info 机器翻译单批超时（毫秒） = 每批主接口的等待上限，整次查询共用 9 秒预算。
+#!arguments-desc=兼容旧版搜索广告:额外按字段和大小判断。若搜索结果缺失，请先关闭此项。\n隐藏首页播客推荐:需开启首页广告过滤。只影响默认首页的播客推荐区。\n优先查询人工译文:会查询网易云和 QQ 音乐。关闭后仍可使用已有译文和 Google 翻译。
 
 hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com, *-spclient.wg.spotify.com
 
 {{{处理配置与缓存}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)\/?(?:\?[^#]*)?$ url request-header (\r\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\r\n]*(\r\n) request-header $1
 
-{{{过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/ads\/v\d+\/ads\/?(?:\?[^#]*)?$ url script-echo-response https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-empty-pod.js
+{{{过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/ads\/v\d+\/ads\/?(?:\?[^#]*)?$ url script-echo-response https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-empty-pod.js?v=1db80bffb7b6
 {{{过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$ url reject-dict
 {{{过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?!(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$)(?!ads\/v\d+\/ads\/?(?:\?[^#]*)?$)(?:ads\/|ad-logic\/|(?:[^?#]*\/)?ad-on-app-open(?:[/?]|$)|premium-marketing\/upsellOffer(?:[/?]|$)) url reject
 {{{过滤应用内推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:pendragon|pam-view-service)(?:[/?]|$) url reject-dict
 {{{拦截广告上报}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service(?:[/?]|$) url reject-200
-{{{过滤推广歌单}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/[^?#]*37i9dQZF1EYkqdzj48dyYq url reject-dict
+{{{过滤推广歌单}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:[^?#]*?(?:\/|:|%3[Aa]))?37i9dQZF1EYkqdzj48dyYq(?:[/?#:]|%3[Aa]|$) url reject-dict
 
-{{{过滤搜索广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/browsita\/v\d+\/browse(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-search-ad.js
-{{{过滤首页广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v\d+\/home(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-home-ad.js
-{{{过滤滚动流广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify(?::|%3[Aa]|[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-scroll-ad.js
-{{{处理配置与缓存}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes))\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-proto.js
+{{{过滤搜索广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/browsita\/v\d+\/browse(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-search-ad.js?v=60decd2f7163#legacySearch={{{兼容旧版搜索广告}}}
+{{{过滤首页广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v\d+\/home(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-home-ad.js?v=6b28186903f3#hidePodcasts={{{隐藏首页播客推荐}}}
+{{{过滤滚动流广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify(?::|%3[Aa]|[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-scroll-ad.js?v=f2ea5eaafece
+{{{处理配置与缓存}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes))\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-proto.js?v=71aef75fc33b
+
+# 发现信息流包含正常推荐，只在可视化版手动开启。
+{{{隐藏播放页发现流}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/watch-feed-entrypoints\/v\d+\/discovery-from-seed\/?(?:[?#]|$) url reject-dict
 
 # 歌词翻译
 {{{启用歌词翻译}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:[/?]|$) url request-header (\r\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\r\n]*(\r\n) request-header $1
-{{{启用歌词翻译}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-lyrics-zh.js?v=41dfcff2a0c0#mode={{{歌词显示}}}&preferHuman={{{优先查询人工译文}}}&timeoutMs={{{机器翻译单批超时（毫秒）}}}
+{{{启用歌词翻译}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-lyrics-zh.js?v=b97486f7a141#mode={{{歌词显示}}}&preferHuman={{{优先查询人工译文}}}&timeoutMs={{{机器翻译单批超时（毫秒）}}}
