@@ -1,0 +1,82 @@
+#!name=中国移动去广告
+#!desc=启动或登录异常时，先关闭开屏过滤。底栏开关会同步控制配套页面。
+#!author=yuunagi-official
+#!version=2027.01.02
+#!arg switch 启动与导航—过滤开屏广告 = true
+#!arg switch 启动与导航—精简底部导航 = true
+#!arg switch 启动与导航—隐藏搜索框热词 = false
+#!arg switch 首页—净化首页顶部 = true
+#!arg switch 首页—精简首页推荐 = true
+#!arg switch 首页—过滤首页弹窗 = true
+#!arg switch 首页—过滤首页悬浮广告 = true
+#!arg switch 首页—过滤首页下拉广告 = true
+#!arg switch 我的与提醒—净化我的页面 = true
+#!arg switch 我的与提醒—过滤我的弹窗 = true
+#!arg switch 我的与提醒—隐藏活动提示 = false
+#!arg switch 业务页面—过滤发现页广告 = true
+#!arg switch 业务页面—过滤办理页横幅 = true
+#!arg switch 业务页面—过滤钱包广告 = true
+#!arg switch 业务页面—隐藏卡券页横幅 = false
+#!arg switch 业务页面—过滤移动云广告位 = true
+#!arg info 启动与导航—过滤开屏广告 = 拦截启动配置和旧版广告列表。若启动或登录异常，先关闭此项。
+#!arg info 首页—净化首页顶部 = 清理首页顶部推广和标题栏活动入口。
+#!arg info 首页—精简首页推荐 = 精简首页聚合接口返回的推荐内容。
+#!arg info 首页—过滤首页悬浮广告 = 处理悬浮入口和飘落广告，弹窗可单独设置。
+#!arg info 首页—过滤首页下拉广告 = 清理下拉首页后出现的二楼推广。
+#!arg info 我的与提醒—净化我的页面 = 精简个人中心和下方推荐流，弹窗可单独设置。
+#!arg info 我的与提醒—过滤我的弹窗 = 过滤个人中心的摇一摇活动提示。
+#!arg info 业务页面—过滤发现页广告 = 清理发现页的新版广告列表。
+#!arg info 业务页面—过滤钱包广告 = 清理钱包横幅和推广角标，保留余额信息。
+#!arg info 业务页面—过滤办理页横幅 = 过滤业务办理页导航中的推广横幅。
+#!arg info 启动与导航—精简底部导航 = 会同时处理配套页面，爱购或娱乐可能显示空白。
+#!arg info 首页—过滤首页弹窗 = 可能一并隐藏首页活动提醒。
+#!arg info 业务页面—过滤移动云广告位 = 仅过滤广告位 66283，其余条目保留。
+#!arg info 启动与导航—隐藏搜索框热词 = 只拦截搜索框的推荐词接口，保留主动搜索。
+#!arg info 我的与提醒—隐藏活动提示 = 整条提示接口会被拦截，可能同时隐藏服务提醒。
+#!arg info 业务页面—隐藏卡券页横幅 = 仅处理卡券页横幅，不拦卡券列表。
+
+# 中国移动去广告 | 自用整合版，勿与原版重复启用
+# @ddgksf2013 V1.0.2 https://ddgksf2013.top/rewrite/ChinaMobileAds.conf
+# @Yuheng https://raw.githubusercontent.com/Yuheng0101/X/a9cd1900b97f7ed9e77114b63bb7b940a2594c05/Scripts/ChinaMobile/NoAds.js
+# 仅供学习研究，禁止商业用途。脚本由原作者维护。
+
+hostname = client.app.coc.10086.cn, apm.app.coc.10086.cn, ad.mcloud.139.com, fintech.12580life.com, ddgksf2013.top, dev.coc.10086.cn, h.app.coc.10086.cn
+
+# 开屏 · 参考 https://github.com/your98k/Rule-Hub/blob/main/Stash/ChinaMobile.stoverride
+# 仅拦已解密主机上的启动配置与旧版广告列表。若启动异常，先关闭下方 startInit 规则。
+{{{启动与导航—过滤开屏广告}}} ^https?://client\.app\.coc\.10086\.cn(?::(?:80|443))?/biz-orange/DN/init/startInit/?(?:[?#]|$) url reject
+{{{启动与导航—过滤开屏广告}}} ^https?://client\.app\.coc\.10086\.cn(?::(?:80|443))?/biz-orange/DN/explorePage/getAdverList/?(?:[?#]|$) url reject-dict
+
+# 墨鱼 · 底部导航与页面净化
+{{{启动与导航—精简底部导航}}} ^https:\/\/ddgksf2013\.top(?::443)?\/__qx_chinamobile_blank__\/(?:aigou|entertainment)(?:[?#]|$) url script-echo-response https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{启动与导航—精简底部导航}}} ^https:\/\/dev\.coc\.10086\.cn(?::443)?\/coc3\/canvas\/rightsmarket-h5-canvas\/online\/home\?([^#]*&)?channelCode=P00000008211(&|$) url script-echo-response https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{启动与导航—精简底部导航}}} ^https:\/\/client\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/bottomNavigationService\/getNavigationInfo/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{启动与导航—精简底部导航}}} ^https:\/\/client\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/init\/getNavigation/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{首页—净化首页顶部}}} ^https:\/\/client\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/homePage\/getTopAreaList/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{我的与提醒—净化我的页面}}} ^https:\/\/client\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/myPageNew\/getMyPageNew/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{我的与提醒—净化我的页面}}} ^https:\/\/client\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/mypage\/getMyPageWaterFall/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{首页—精简首页推荐}}} ^https:\/\/client\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/multipleInterfaces\/aggregationData/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{首页—过滤首页弹窗}}} ^https:\/\/client\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/homepagePopup\/getSortInfo/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{首页—过滤首页悬浮广告}}} ^https:\/\/client\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/dropsAdverService\/getDropsAdverNew/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{首页—净化首页顶部}}} ^https:\/\/apm\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/titleBar\/getMetaverse/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{业务页面—过滤发现页广告}}} ^https:\/\/client\.app\.coc\.10086\.cn(?::443)?\/biz-orange\/DN\/explorePage\/getAdverListNew/?(?:[?#]|$) url script-response-body https://ddgksf2013.top/scripts/chinamobile.ads.js
+{{{业务页面—过滤移动云广告位}}} ^https:\/\/ad\.mcloud\.139\.com(?::443)?\/advertapi\/adv-filter\/adv-filter\/AdInfoFilter\/getAdInfos/?(?:[?#]|$) url jsonjq-response-body 'if type == "object" and (.body | type) == "array" then .body |= map(select(if type == "object" then (.adPosId != "66283" and .adPosId != 66283) else true end)) else . end'
+{{{业务页面—过滤钱包广告}}} ^https:\/\/fintech\.12580life\.com(?::443)?\/fintech\/wallet\/v1\/floor\/banner/?(?:[?#]|$) url jsonjq-response-body 'if type == "object" and (.list | type) == "array" then .list = [] else . end'
+{{{业务页面—过滤钱包广告}}} ^https:\/\/fintech\.12580life\.com(?::443)?\/fintech\/wallet\/v1\/cornerContentQuery/?(?:[?#]|$) url jsonjq-response-body 'if type == "object" and (.list | type) == "array" then .list |= map(select(if type == "object" then ((.angularContent | type) != "string" or .angularContent == "") else true end)) else . end'
+
+# Yuheng · 下拉、悬浮、首页顶部、弹窗、办理横幅、我的弹窗
+{{{首页—过滤首页下拉广告}}} ^https?:\/\/client\.app\.coc\.10086\.cn(?::(?:80|443))?\/biz-orange\/DN\/newTopPullSecond\/getNewTopPullList/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/a9cd1900b97f7ed9e77114b63bb7b940a2594c05/Scripts/ChinaMobile/NoAds.js
+{{{首页—过滤首页悬浮广告}}} ^https?:\/\/client\.app\.coc\.10086\.cn(?::(?:80|443))?\/biz-orange\/DN\/emotionMarket\/getEmotionMarketNew/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/a9cd1900b97f7ed9e77114b63bb7b940a2594c05/Scripts/ChinaMobile/NoAds.js
+{{{首页—净化首页顶部}}} ^https?:\/\/h\.app\.coc\.10086\.cn(?::(?:80|443))?\/biz-orange\/DH\/homeArea\/getTopAreaList/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/a9cd1900b97f7ed9e77114b63bb7b940a2594c05/Scripts/ChinaMobile/NoAds.js
+{{{首页—过滤首页弹窗}}} ^https?:\/\/h\.app\.coc\.10086\.cn(?::(?:80|443))?\/biz-orange\/DH\/popupWindow\/getDetail/?(?:[?#]|$) url reject-200
+{{{业务页面—过滤办理页横幅}}} ^https?:\/\/h\.app\.coc\.10086\.cn(?::(?:80|443))?\/biz-orange\/DH\/navigation\/getNavigationNewInfo/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/a9cd1900b97f7ed9e77114b63bb7b940a2594c05/Scripts/ChinaMobile/NoAds.js
+{{{我的与提醒—过滤我的弹窗}}} ^https?:\/\/client\.app\.coc\.10086\.cn(?::(?:80|443))?\/biz-orange\/DN\/friendShake\/getShakeList/?(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/Yuheng0101/X/a9cd1900b97f7ed9e77114b63bb7b940a2594c05/Scripts/ChinaMobile/NoAds.js
+
+# 仅拦独立广告接口，不扩大主机列表，不拦整段目录。
+{{{首页—过滤首页弹窗}}} ^https://client\.app\.coc\.10086\.cn(?::443)?/biz-orange/DN/homePage/getPopupInfo/?(?:[?#]|$) url reject-dict
+{{{首页—过滤首页悬浮广告}}} ^https://client\.app\.coc\.10086\.cn(?::443)?/biz-orange/(?:DA/liveSuspension/getPageCode|DN/emotionMarket)/?(?:[?#]|$) url reject-dict
+
+# 可视化版可选项。普通版保持注释，避免误伤服务通知和常用入口。
+{{{启动与导航—隐藏搜索框热词}}} ^https://client\.app\.coc\.10086\.cn(?::443)?/biz-orange/DN/searchWord/getSearchWordInfo/?(?:[?#]|$) url reject-dict
+{{{我的与提醒—隐藏活动提示}}} ^https://client\.app\.coc\.10086\.cn(?::443)?/biz-orange/(?:DN/toast/getToastRule|DH/toast/august/getToast)/?(?:[?#]|$) url reject-dict
+{{{业务页面—隐藏卡券页横幅}}} ^https://h\.app\.coc\.10086\.cn(?::443)?/biz-orange/DH/myCardVoucher/getBannerList/?(?:[?#]|$) url reject-dict

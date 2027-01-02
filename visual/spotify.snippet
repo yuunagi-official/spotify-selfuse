@@ -1,7 +1,7 @@
 #!name=Spotify 去广告
 #!desc=发现流、首页播客隐藏和歌词翻译默认关闭。搜索误删时先关旧版兼容。
 #!author=yuunagi-official
-#!version=2027.01.01
+#!version=2027.01.02
 #!arg switch 处理配置与缓存 = true
 #!arg switch 过滤广告与推广 = true
 #!arg switch 过滤应用内推广 = true
@@ -17,12 +17,20 @@
 #!arg select 歌词显示 = alternatives | inline
 #!arguments=优先查询人工译文:true
 #!arg select 机器翻译单批超时（毫秒） = 4000 | 2500 | 6000
+#!arg info 处理配置与缓存 = 处理启动配置和缓存校验。若配置刷新异常，可暂时关闭。
+#!arg info 过滤广告与推广 = 拦截广告请求及广告配置。播放异常时可单独关闭排查。
+#!arg info 过滤应用内推广 = 拦截应用内营销消息和推广展示请求。
+#!arg info 拦截广告上报 = 拦截广告事件上报，不控制页面上的广告卡片。
+#!arg info 过滤首页广告 = 移除首页推广板块。关闭后也会保留播客推荐。
+#!arg info 过滤滚动流广告 = 过滤上下滑动浏览时出现的推广卡片。
 #!arg info 过滤推广歌单 = 只匹配路径中的特定 AI DJ 标识。
 #!arg info 隐藏播放页发现流 = 会同时隐藏正常内容推荐。
 #!arg info 过滤搜索广告 = 移除带有广告跟踪链接的板块。关闭后旧版兼容选项也停止生效。
 #!arg info 启用歌词翻译 = 优先使用已有中文译文。缺少译文时可能向外部服务发送歌曲信息和歌词。
-#!arg info 歌词显示 = alternatives 提供备选译文，inline 将原文和译文放在同一行组。
+#!arg info 歌词显示 = 备选译文可在歌词页切换，同屏双语同时显示原文和译文。
 #!arg info 机器翻译单批超时（毫秒） = 每批主接口的等待上限，整次查询共用 9 秒预算。
+#!arg labels 歌词显示 = 备选译文 | 同屏双语
+#!arg labels 机器翻译单批超时（毫秒） = 4 秒 | 2.5 秒 | 6 秒
 #!arguments-desc=兼容旧版搜索广告:额外按字段和大小判断。若搜索结果缺失，请先关闭此项。\n隐藏首页播客推荐:需开启首页广告过滤。只影响默认首页的播客推荐区。\n优先查询人工译文:会查询网易云和 QQ 音乐。关闭后仍可使用已有译文和 Google 翻译。
 
 hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com, *-spclient.wg.spotify.com

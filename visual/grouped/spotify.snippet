@@ -1,0 +1,57 @@
+#!name=Spotify 去广告
+#!desc=发现流、首页播客隐藏和歌词翻译默认关闭。搜索误删时先关旧版兼容。
+#!author=yuunagi-official
+#!version=2027.01.02
+#!arg switch 广告与推广—过滤广告与推广 = true
+#!arg switch 广告与推广—过滤应用内推广 = true
+#!arg switch 广告与推广—过滤推广歌单 = true
+#!arg switch 广告与推广—拦截广告上报 = true
+#!arg switch 首页与播放—过滤首页广告 = true
+#!arguments=首页与播放—隐藏首页播客推荐:false
+#!arg switch 首页与播放—过滤滚动流广告 = true
+#!arg switch 首页与播放—隐藏播放页发现流 = false
+#!arg switch 歌词翻译—启用歌词翻译 = false
+#!arg select 歌词翻译—歌词显示 = alternatives | inline
+#!arguments=歌词翻译—优先查询人工译文:true
+#!arg select 歌词翻译—机器翻译单批超时（毫秒） = 4000 | 2500 | 6000
+#!arg switch 搜索与兼容—过滤搜索广告 = true
+#!arguments=搜索与兼容—兼容旧版搜索广告:true
+#!arg switch 搜索与兼容—处理配置与缓存 = true
+#!arg info 搜索与兼容—处理配置与缓存 = 处理启动配置和缓存校验。若配置刷新异常，可暂时关闭。
+#!arg info 广告与推广—过滤广告与推广 = 拦截广告请求及广告配置。播放异常时可单独关闭排查。
+#!arg info 广告与推广—过滤应用内推广 = 拦截应用内营销消息和推广展示请求。
+#!arg info 广告与推广—拦截广告上报 = 拦截广告事件上报，不控制页面上的广告卡片。
+#!arg info 首页与播放—过滤首页广告 = 移除首页推广板块。关闭后也会保留播客推荐。
+#!arg info 首页与播放—过滤滚动流广告 = 过滤上下滑动浏览时出现的推广卡片。
+#!arg info 广告与推广—过滤推广歌单 = 只匹配路径中的特定 AI DJ 标识。
+#!arg info 首页与播放—隐藏播放页发现流 = 会同时隐藏正常内容推荐。
+#!arg info 搜索与兼容—过滤搜索广告 = 移除带有广告跟踪链接的板块。关闭后旧版兼容选项也停止生效。
+#!arg info 歌词翻译—启用歌词翻译 = 优先使用已有中文译文。缺少译文时可能向外部服务发送歌曲信息和歌词。
+#!arg info 歌词翻译—歌词显示 = 备选译文可在歌词页切换，同屏双语同时显示原文和译文。
+#!arg info 歌词翻译—机器翻译单批超时（毫秒） = 每批主接口的等待上限，整次查询共用 9 秒预算。
+#!arg labels 歌词翻译—歌词显示 = 备选译文 | 同屏双语
+#!arg labels 歌词翻译—机器翻译单批超时（毫秒） = 4 秒 | 2.5 秒 | 6 秒
+#!arguments-desc=搜索与兼容—兼容旧版搜索广告:额外按字段和大小判断。若搜索结果缺失，请先关闭此项。\n首页与播放—隐藏首页播客推荐:需开启首页广告过滤。只影响默认首页的播客推荐区。\n歌词翻译—优先查询人工译文:会查询网易云和 QQ 音乐。关闭后仍可使用已有译文和 Google 翻译。
+
+hostname = spclient.wg.spotify.com, spclient.spotify.com, *-spclient.spotify.com, *-spclient.wg.spotify.com
+
+{{{搜索与兼容—处理配置与缓存}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes)\/?(?:\?[^#]*)?$ url request-header (\r\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\r\n]*(\r\n) request-header $1
+
+{{{广告与推广—过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/ads\/v\d+\/ads\/?(?:\?[^#]*)?$ url script-echo-response https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-empty-pod.js?v=1db80bffb7b6
+{{{广告与推广—过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$ url reject-dict
+{{{广告与推广—过滤广告与推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?!(?:ads\/v\d+\/config|ad-logic\/state\/config)\/?(?:\?[^#]*)?$)(?!ads\/v\d+\/ads\/?(?:\?[^#]*)?$)(?:ads\/|ad-logic\/|(?:[^?#]*\/)?ad-on-app-open(?:[/?]|$)|premium-marketing\/upsellOffer(?:[/?]|$)) url reject
+{{{广告与推广—过滤应用内推广}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:pendragon|pam-view-service)(?:[/?]|$) url reject-dict
+{{{广告与推广—拦截广告上报}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/gabo-receiver-service(?:[/?]|$) url reject-200
+{{{广告与推广—过滤推广歌单}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:[^?#]*?(?:\/|:|%3[Aa]))?37i9dQZF1EYkqdzj48dyYq(?:[/?#:]|%3[Aa]|$) url reject-dict
+
+{{{搜索与兼容—过滤搜索广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/browsita\/v\d+\/browse(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-search-ad.js?v=60decd2f7163#legacySearch={{{搜索与兼容—兼容旧版搜索广告}}}
+{{{首页与播放—过滤首页广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/casita\/v\d+\/home(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-home-ad.js?v=6b28186903f3#hidePodcasts={{{首页与播放—隐藏首页播客推荐}}}
+{{{首页与播放—过滤滚动流广告}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/scrollsita\/v\d+\/scroll\/spotify(?::|%3[Aa]|[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-scroll-ad.js?v=f2ea5eaafece
+{{{搜索与兼容—处理配置与缓存}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/(?:bootstrap\/v1\/bootstrap|(?:user-customization-service\/v1\/customize|remote-config-resolver\/v\d+\/configuration|nebula\/v\d+\/configuration\/attributes))\/?(?:\?[^#]*)?$ url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-proto.js?v=71aef75fc33b
+
+# 发现信息流包含正常推荐，只在可视化版手动开启。
+{{{首页与播放—隐藏播放页发现流}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/watch-feed-entrypoints\/v\d+\/discovery-from-seed\/?(?:[?#]|$) url reject-dict
+
+# 歌词翻译
+{{{歌词翻译—启用歌词翻译}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:[/?]|$) url request-header (\r\n)[Ii][Ff]-[Nn][Oo][Nn][Ee]-[Mm][Aa][Tt][Cc][Hh]:[^\r\n]*(\r\n) request-header $1
+{{{歌词翻译—启用歌词翻译}}} ^https:\/\/(?:[\w-]+-)?spclient(?:\.wg)?\.spotify\.com(?::443)?\/color-lyrics\/v2\/track\/[A-Za-z0-9]{22}(?:[/?]|$) url script-response-body https://raw.githubusercontent.com/yuunagi-official/spotify-selfuse/main/scripts/spotify-lyrics-zh.js?v=b97486f7a141#mode={{{歌词翻译—歌词显示}}}&preferHuman={{{歌词翻译—优先查询人工译文}}}&timeoutMs={{{歌词翻译—机器翻译单批超时（毫秒）}}}

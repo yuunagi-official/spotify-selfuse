@@ -245,13 +245,13 @@ const visualLinks = [...read("README.md").matchAll(/add-resource\?remote-resourc
   .map(m => JSON.parse(decodeURIComponent(m[1])));
 assert.equal(visualLinks.length, links.length);
 assert.equal(visualLinks[0].rewrite_remote.length, files.length);
-assert.equal(visualLinks[0].rewrite_remote.filter(x => x.includes("/visual/spotify.snippet,")).length, 1);
+assert.equal(visualLinks[0].rewrite_remote.filter(x => x.includes("/visual/grouped/spotify.snippet,")).length, 1);
 assert.doesNotMatch(JSON.stringify([links,visualLinks]),/spotify-lyrics\.snippet/);
 for (const [i, obj] of links.entries()) {
   const expected = { ...obj };
   if (obj.rewrite_remote) {
     expected.rewrite_remote = obj.rewrite_remote.map(line =>
-      line.replace(root, root + "visual/").replace(", opt-parser=false", "")
+      line.replace(root, root + (/\/(spotify|chinamobile)\.snippet,/.test(line) ? "visual/grouped/" : "visual/")).replace(", opt-parser=false", "")
         .replace(", enabled=true", ", opt-parser=true, enabled=true"));
     for (const line of expected.rewrite_remote)
       assert(fs.existsSync(line.split(",")[0].slice(root.length)));

@@ -32,23 +32,39 @@ function settings(api,hash) {
   assert.equal(ui.version,2);
   return Array.from(ui.sections).flatMap(g=>Array.from(g.items)).filter(i=>i.key?.startsWith("arg."));
 }
-for (const build of [991,992,993]) {
+const modern = read(process.argv[2]).includes("function _moduleGroups(");
+const layouts = {
+  spotify: ["广告与推广","首页与播放","歌词翻译","搜索与兼容"],
+  chinamobile: ["启动与导航","首页","我的与提醒","业务页面"],
+};
+const plain = s => s.split("—").at(-1);
+for (const build of [991,992,993,996]) {
   let variants = 0;
-  for (const [id,count] of Object.entries(counts)) {
-    const file = id+".snippet", content = read("visual/"+file);
+  for (const grouped of [false,true]) for (const [id,count] of Object.entries(counts)) {
+    if (grouped && !layouts[id]) continue;
+    const file = (grouped?"grouped/":"")+id+".snippet", content = read("visual/"+file);
     const resource = {content,tag:id,link:base+file,type:"rewrite",info:"",user_agent:""};
     const api = panel(resource,build);
     const items = settings(api,"");
+    if (modern && build >= 992) {
+      const groups = Array.from(api.hashToUI("").sections).filter(g=>g.items.some(i=>i.key?.startsWith("arg.")));
+      if (grouped) assert.deepEqual(groups.map(g=>g.title),layouts[id].map(t=>"⚙️ "+t));
+      for (const item of items) {
+        assert(item.description?.trim(),item.key);
+        assert.equal(item.label,plain(decodeURIComponent(item.key.slice(4))));
+        if (item.type==="select") assert(item.options.every(o=>o.value!==o.label));
+      }
+    }
     assert.equal(items.length,count,id);
     const defaults = Object.fromEntries(items.map(i=>[i.key,i.value]));
     if (read(process.argv[2]).includes("argInfo.has")) {
       for (const [,label,help] of content.matchAll(/^#!arg info ([^ ]+) = (.+)$/gm)) {
-        assert.ok(items.find(i=>i.label===label)?.description?.includes(help),label);
+        assert.ok(items.find(i=>decodeURIComponent(i.key.slice(4))===label)?.description?.includes(help),label);
       }
     }
     assert.equal(api.uiToHash(defaults),"");
     const rules = lines(content).filter(l=>!l.startsWith("hostname"));
-    const original = lines(read(file).replace(/^#\^/gm,"^"));
+    const original = lines(read(id+".snippet").replace(/^#\^/gm,"^"));
     const clean = rows => rows.filter(l=>!l.startsWith("hostname")).map(l=>l.replace(/\.js\?v=[a-f0-9]{12}(?:#.*)?$/,".js"));
     function check(values) {
       const hash = api.uiToHash(values);
@@ -60,13 +76,19 @@ for (const build of [991,992,993]) {
       const output = lines(result.content);
       const names = rows=>rows.filter(x=>x.startsWith("hostname")).flatMap(l=>l.split("=")[1].split(",").map(h=>h.trim())).sort();
       assert.deepEqual(names(output),names(original),id+" MITM");
-      const config = Object.fromEntries(saved.map(i=>[i.label,i.value]));
+      const config = Object.fromEntries(saved.map(i=>[plain(i.label),i.value]));
       const expected = rules.map(rule=>{
         const gate = /^\{\{\{([^}]+)\}\}\} /.exec(rule);
         let row = gate ? rule.slice(gate[0].length) : rule;
-        if (gate && !config[gate[1]]) row = row.replace(" url "," -url ");
-        return row.replace(/\{\{\{([^}]+)\}\}\}/g,(_,k)=>String(config[k]));
+        if (gate && !config[plain(gate[1])]) row = row.replace(" url "," -url ");
+        return row.replace(/\{\{\{([^}]+)\}\}\}/g,(_,k)=>String(config[plain(k)]));
       });
+      if (grouped) {
+        const prior = {...resource,link:base+id+".snippet",content:read("visual/"+id+".snippet")};
+        const oldHash = hash.split("&").map(pair=>pair.replace(/^arg\.[^=]+/,k=>"arg."+encodeURIComponent(plain(decodeURIComponent(k.slice(4)))))).join("&");
+        const old = run({...prior,link:prior.link+(oldHash?"#"+oldHash:"")},build).result;
+        assert.deepEqual(output,lines(old.content),id+" grouped parity "+hash);
+      }
       const actual = output.filter(l=>!l.startsWith("hostname"));
       assert.deepEqual(actual,expected,id+" "+hash);
       for (const row of actual.filter(r=>r.includes(base.replace("visual/", "scripts/")))) {
@@ -115,7 +137,7 @@ for (const build of [991,992,993]) {
     const off = {...defaults};
     for (const item of items) {
       if (item.type==="switch") {
-        assert.equal(item.value,!optIn.has(item.label));
+        assert.equal(item.value,!optIn.has(plain(item.label)));
         off[item.key] = false;
         check({...defaults,[item.key]:!item.value});
       } else {
@@ -126,10 +148,10 @@ for (const build of [991,992,993]) {
     }
     check(off);
     if (id === "spotify") {
-      const byName = Object.fromEntries(items.map(item=>[item.label,item]));
+      const byName = Object.fromEntries(items.map(item=>[plain(item.label),item]));
       const gate = byName["启用歌词翻译"].key, mode = byName["歌词显示"];
       const prefer = byName["优先查询人工译文"].key, time = byName["机器翻译单批超时（毫秒）"];
-      assert.equal(api.uiToHash({...defaults,[gate]:true}),"arg."+encodeURIComponent("启用歌词翻译")+"=true");
+      assert.equal(api.uiToHash({...defaults,[gate]:true}),"arg."+encodeURIComponent((grouped?"歌词翻译—":"")+"启用歌词翻译")+"=true");
       for (const state of [true,false]) for (const m of mode.options)
         for (const human of [true,false]) for (const t of time.options)
           check({...defaults,[gate]:state,[mode.key]:m.value,[prefer]:human,[time.key]:t.value});
