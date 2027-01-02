@@ -1,0 +1,10 @@
+#!name=杂项
+#!desc=默认全部开启。关闭仅移除对应规则，实际去向由其余分流决定。
+#!author=yuunagi-official
+#!arg switch czryz.ink直连 = true
+#!arg switch xiaohouyunyin.com直连 = true
+#!arg info czryz.ink直连 = 只匹配主域名，不含子域。
+#!arg info xiaohouyunyin.com直连 = 匹配主域名和全部子域。
+
+{{{czryz.ink直连}}} host, czryz.ink, direct
+{{{xiaohouyunyin.com直连}}} host-suffix, xiaohouyunyin.com, direct

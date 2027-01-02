@@ -1,0 +1,33 @@
+#!name=菜鸟广告分流
+#!desc=默认全部开启。关闭仅移除对应规则，实际去向由其余分流决定。
+#!author=yuunagi-official
+#!arg switch 腾讯广告 = true
+#!arg switch 穿山甲 = true
+#!arg switch 其他广告平台 = true
+#!arg switch 优比汇 = true
+#!arg info 腾讯广告 = 拦截 9 个腾讯广告域名，可能影响其他应用的激励视频。
+#!arg info 穿山甲 = 拦截 7 个穿山甲接口和素材域名。
+#!arg info 其他广告平台 = 拦截 sdk.1rtb.net 和 ssp.iytcdn.com。
+#!arg info 优比汇 = 拦截 3 个 ubixioe.com 广告接口。
+
+{{{腾讯广告}}} host, pgdt.ugdtimg.com, reject
+{{{腾讯广告}}} host, sdk.e.qq.com, reject
+{{{腾讯广告}}} host, sdkquic.e.qq.com, reject
+{{{腾讯广告}}} host, v2mi.gdt.qq.com, reject
+{{{腾讯广告}}} host, mi.gdt.qq.com, reject
+{{{腾讯广告}}} host, v.gdt.qq.com, reject
+{{{腾讯广告}}} host, win.gdt.qq.com, reject
+{{{腾讯广告}}} host, c3.gdt.qq.com, reject
+{{{腾讯广告}}} host, v3.gdt.qq.com, reject
+{{{穿山甲}}} host, api-access.pangolin-sdk-toutiao.com, reject
+{{{穿山甲}}} host, api-access.pangolin-sdk-toutiao1.com, reject
+{{{穿山甲}}} host, p3-be-pack-sign.pglstatp-toutiao.com, reject
+{{{穿山甲}}} host, p26-be-pack-sign.pglstatp-toutiao.com, reject
+{{{穿山甲}}} host, api-access.pangolin-sdk-toutiao-b.com, reject
+{{{穿山甲}}} host, sf3-fe-tos.pglstatp-toutiao.com, reject
+{{{穿山甲}}} host, sf6-fe-tos.pglstatp-toutiao.com, reject
+{{{其他广告平台}}} host, sdk.1rtb.net, reject
+{{{优比汇}}} host, adx-cfg-u1.ubixioe.com, reject
+{{{优比汇}}} host, adx-data-u1.ubixioe.com, reject
+{{{优比汇}}} host, entry-su1.ubixioe.com, reject
+{{{其他广告平台}}} host, ssp.iytcdn.com, reject

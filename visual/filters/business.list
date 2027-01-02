@@ -1,0 +1,39 @@
+#!name=业务例外
+#!desc=默认全部开启。关闭仅移除对应规则，实际去向由其余分流决定。
+#!author=yuunagi-official
+#!arg switch ChatGPT异步连接 = true
+#!arg switch Steam国内下载 = true
+#!arg switch 微软Copilot = true
+#!arg switch Bing = true
+#!arg switch OneDrive = true
+#!arg switch MSN与Skype = true
+#!arg switch YouTube教育重定向 = true
+#!arg info ChatGPT异步连接 = 指定的 Azure 消息通道走 ChatGPT。
+#!arg info Steam国内下载 = 12 条国内下载镜像直连，保留商店和社区的原有分流。
+#!arg info 微软Copilot = copilot.microsoft.com 走 PublicProxy，不包括 GitHub Copilot。
+#!arg info Bing = global、sydney 和 www 三个 Bing 站点走 PublicProxy。
+#!arg info OneDrive = onedrive.live.com 走 PublicProxy。
+#!arg info MSN与Skype = www.msn.com 和 www.skype.com 走 PublicProxy。
+#!arg info YouTube教育重定向 = redirector.c.youtubeeducation.com 走 Google。
+
+{{{ChatGPT异步连接}}} host-wildcard, chatgpt-async-webps-prod-*.webpubsub.azure.com, ChatGPT, via-interface=%TUN%
+{{{Steam国内下载}}} host, dl.steam.clngaa.com, direct
+{{{Steam国内下载}}} host, dl.steam.ksyna.com, direct
+{{{Steam国内下载}}} host, st.dl.bscstorage.net, direct
+{{{Steam国内下载}}} host, st.dl.eccdnx.com, direct
+{{{Steam国内下载}}} host, st.dl.pinyuncloud.com, direct
+{{{Steam国内下载}}} host, steampipe.steamcontent.tnkjmec.com, direct
+{{{Steam国内下载}}} host, steampowered.com.8686c.com, direct
+{{{Steam国内下载}}} host, steamstatic.com.8686c.com, direct
+{{{Steam国内下载}}} host-suffix, content.steamchina.com, direct
+{{{Steam国内下载}}} host-suffix, cdn-ali.content.steamchina.com, direct
+{{{Steam国内下载}}} host-suffix, cdn-qc.content.steamchina.com, direct
+{{{Steam国内下载}}} host-suffix, cdn-ws.content.steamchina.com, direct
+{{{微软Copilot}}} host-suffix, copilot.microsoft.com, PublicProxy, via-interface=%TUN%
+{{{Bing}}} host-suffix, global.bing.com, PublicProxy, via-interface=%TUN%
+{{{OneDrive}}} host-suffix, onedrive.live.com, PublicProxy, via-interface=%TUN%
+{{{Bing}}} host-suffix, sydney.bing.com, PublicProxy, via-interface=%TUN%
+{{{Bing}}} host-suffix, www.bing.com, PublicProxy, via-interface=%TUN%
+{{{MSN与Skype}}} host-suffix, www.msn.com, PublicProxy, via-interface=%TUN%
+{{{MSN与Skype}}} host-suffix, www.skype.com, PublicProxy, via-interface=%TUN%
+{{{YouTube教育重定向}}} host, redirector.c.youtubeeducation.com, Google, via-interface=%TUN%

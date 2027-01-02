@@ -1,0 +1,15 @@
+#!name=多邻国分流
+#!desc=默认全部开启。关闭仅移除对应规则，实际去向由其余分流决定。
+#!author=yuunagi-official
+#!arg switch 拦截广告域名 = true
+#!arg switch 学习接口直连 = true
+#!arg switch 故事资源直连 = true
+#!arg info 拦截广告域名 = 拦截 ads.duolingo.com 及其子域。
+#!arg info 学习接口直连 = 让 .com 和 .cn 下的 API 直连。
+#!arg info 故事资源直连 = 让 .com 和 .cn 下的 stories 资源直连。
+
+{{{拦截广告域名}}} host-suffix, ads.duolingo.com, reject
+{{{学习接口直连}}} host-suffix, api.duolingo.com, direct
+{{{学习接口直连}}} host-suffix, api.duolingo.cn, direct
+{{{故事资源直连}}} host-suffix, stories.duolingo.com, direct
+{{{故事资源直连}}} host-suffix, stories.duolingo.cn, direct
